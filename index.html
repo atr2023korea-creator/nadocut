@@ -128,6 +128,7 @@ dialog::backdrop{background:#020704d9}
 select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
 input[type=checkbox]{accent-color:var(--mint);width:18px;height:18px}
 /* 말풍선 (철칙 1) */
+#gsi-box{min-height:44px;display:flex;justify-content:center}
 #tip{position:fixed;z-index:100;max-width:min(300px,90vw);background:var(--tip-bg);color:var(--tip-fg);font-size:13px;line-height:1.55;padding:9px 12px;border-radius:8px;box-shadow:0 6px 20px #0008;pointer-events:none;opacity:0;transition:opacity .12s;white-space:pre-line}
 #tip.show{opacity:1}
 #tip b{display:block;font-size:13.5px;margin-bottom:2px;color:var(--tip-head)}
@@ -154,7 +155,6 @@ input[type=checkbox]{accent-color:var(--mint);width:18px;height:18px}
         <button type="button" id="b-logout" data-i18n="btn.logout" data-tip-key="tip.logout"></button>
       </div>
     </div>
-    <div id="gsi-box" hidden></div>
   </div>
 </header>
 <main id="top">
@@ -218,6 +218,7 @@ input[type=checkbox]{accent-color:var(--mint);width:18px;height:18px}
   <div class="set"><label for="s-lang" data-i18n="set.lang"></label><select id="s-lang" data-tip-key="tip.lang"><option value="ko">한국어</option><option value="en">English</option></select></div>
   <div class="set"><label for="s-tips"><span data-i18n="set.tips"></span><small data-i18n="set.tips.sub"></small></label><input type="checkbox" id="s-tips" data-tip-key="tip.tipsToggle"></div>
 </div></dialog>
+<dialog id="login-dlg" aria-labelledby="login-h"><button type="button" class="close" data-i18n="btn.close" data-tip-key="tip.close.login"></button><div class="dialog-body"><h2 id="login-h" data-i18n="login.h"></h2><p data-i18n="login.p"></p><div id="gsi-box"></div></div></dialog>
 <dialog id="prob-dlg" aria-labelledby="prob-h"><div class="dialog-body"><h2 id="prob-h"></h2><p id="prob-why"></p><button type="button" class="primary" id="prob-close" data-i18n="btn.close" data-tip-key="tip.close.prob"></button></div></dialog>
 <div id="tip" role="tooltip"></div>
 
@@ -283,6 +284,8 @@ const I18N = {
     'tip.close.work': '닫기 (Esc)\n작품 창을 닫고 누른 버튼으로 돌아가요.',
     'tip.close.set': '닫기 (Esc)\n설정 창을 닫아요. 바꾼 것은 바로 저장돼요.',
     'tip.close.prob': '닫기 (Esc)\n알림 창을 닫아요.',
+    'login.h': '구글 계정으로 로그인', 'login.p': '아래 구글 버튼을 누르면 구글 로그인 창이 열려요. 포인트와 내 정보가 이 계정에 쌓여요.',
+    'tip.close.login': '닫기 (Esc)\n로그인하지 않고 창을 닫아요.',
     'tip.lang': '언어\n화면 글자를 한국어 또는 영어로 바꿔요.',
     'tip.tipsToggle': '사용법 말풍선 켜기·끄기\n익숙해졌으면 꺼도 돼요.',
   },
@@ -344,6 +347,8 @@ const I18N = {
     'tip.close.work': 'Close (Esc)\nClose the series window and return to the button you pressed.',
     'tip.close.set': 'Close (Esc)\nClose settings. Changes are saved right away.',
     'tip.close.prob': 'Close (Esc)\nClose this notice.',
+    'login.h': 'Sign in with Google', 'login.p': 'Press the Google button below to open the Google sign-in window. Your points and account info are kept with this account.',
+    'tip.close.login': 'Close (Esc)\nClose without signing in.',
     'tip.lang': 'Language\nSwitch the interface between Korean and English.',
     'tip.tipsToggle': 'Help tooltips on/off\nTurn off once you know your way around.',
   },
@@ -443,7 +448,7 @@ function renderHall(h, i) {
   const name = t('hall.' + h.id);
   const open = h.open ? el('a', { href: h.open, 'data-tip': t('tip.hall.open', { h: name }) }, t('hall.' + h.id + '.open')) : null;
   return el('section', { class: 'shelf hall wrap', id: 'hall-' + h.id, 'aria-labelledby': 'hall-h-' + h.id },
-    el('div', { class: 'shelf-head' }, el('div', {}, el('h2', { id: 'hall-h-' + h.id }, name), el('p', {}, t('hall.' + h.id + '.p'), ' ', open)), filters), cards);
+    el('div', { class: 'shelf-head' }, el('div', {}, el('h2', { id: 'hall-h-' + h.id }, name), el('p', {}, t('hall.' + h.id + '.p'), ' ', open)), list.length ? filters : null), cards);   // 작품이 없는 관은 장르 단추 없이 안내 글만
 }
 function card(w) {   // 장르가 빈 작품은 '· 1화'처럼 점만 남지 않게
   const poster = el('span', { class: 'poster', 'aria-hidden': 'true' }, w.image ? '' : w.title.slice(0, 1));
@@ -505,19 +510,27 @@ function problem(e) {
 }
 let gsiLoad = null;
 const loadGsi = () => window.google?.accounts?.id ? Promise.resolve() : gsiLoad || (gsiLoad = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true; sc.onload = res; sc.onerror = () => { gsiLoad = null; rej({ code: 'network' }); }; document.head.append(sc); }));
+// 로그인 창(가운데)에 구글 버튼을 바로 그린다. 자동 로그인 창(One Tap)은 크롬에서 아무것도 안 뜨고 끝날 때가 있어 쓰지 않는다 (2026-12-06 실제 사이트에서 확인)
+let gsiInit = false;
+const loginDlg = $('#login-dlg');
 async function login() {
+  try { await loadGsi(); } catch (e) { return problem(e); }
+  if (!gsiInit) { window.google.accounts.id.initialize({ client_id: NADO_GOOGLE_WEB_ID, ux_mode: 'popup', callback: signedIn }); gsiInit = true; }
+  const b = $('#gsi-box'); b.replaceChildren();
+  try { window.google.accounts.id.renderButton(b, { theme: 'outline', size: 'large', text: 'signin_with', locale: S.lang }); } catch { return problem({ code: 'other' }); }
+  hideTip(); loginDlg.showModal();
+}
+async function signedIn(r) {
+  loginDlg.close();
+  if (!r?.credential) return problem({ code: 'bad_google' });
   try {
-    await loadGsi();
-    const idToken = await new Promise((resolve, reject) => {
-      window.google.accounts.id.initialize({ client_id: NADO_GOOGLE_WEB_ID, ux_mode: 'popup', callback: r => r?.credential ? resolve(r.credential) : reject({ code: 'bad_google' }) });
-      window.google.accounts.id.prompt(n => { if (n?.isNotDisplayed?.() || n?.isSkippedMoment?.()) { const b = $('#gsi-box'); b.hidden = false; b.replaceChildren(); window.google.accounts.id.renderButton(b, { theme: 'outline', size: 'medium', locale: S.lang }); } });
-    });
-    const r = await call('/v1/auth/google', { idToken, device: '나도컷 웹', scopes: ['points'] });
+    const x = await call('/v1/auth/google', { idToken: r.credential, device: '나도컷 웹', scopes: ['points'] });
     // 작가 표시: 서버가 알려 주면 (작가 페이지는 게시 세션이 서버 통계·권한과 함께 만든다)
-    me.token = String(r.token || ''); me.email = r.user?.email || ''; me.author = !!(r.user?.author || r.user?.roles?.includes?.('author'));
-    $('#gsi-box').hidden = true; saveMe(); renderMe();
+    me.token = String(x.token || ''); me.email = x.user?.email || ''; me.author = !!(x.user?.author || x.user?.roles?.includes?.('author'));
+    saveMe(); renderMe();
   } catch (e) { problem(e); }
 }
+loginDlg.addEventListener('close', () => { if (!me.token) $('#b-login').focus(); });
 async function logout() { try { await call('/v1/auth/logout', {}); } catch { } me.token = ''; me.email = ''; me.author = false; saveMe(); menu(false); renderMe(); }
 function renderMe() {
   const on = !!(me.token && me.email);

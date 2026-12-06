@@ -227,15 +227,20 @@ $('#prob-close').onclick = () => $('#prob-dlg').close();
 // 로그인: 구글(실제 서버) / 이메일 코드(개발 서버만)
 let gsiLoad = null;
 const loadGsi = () => window.google?.accounts?.id ? Promise.resolve() : gsiLoad || (gsiLoad = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = res; s.onerror = () => { gsiLoad = null; rej({ code: 'network' }); }; document.head.append(s); }));
+// [구글로 로그인]을 누르면 그 자리에 구글 버튼을 바로 그린다. 자동 로그인 창(One Tap)은 크롬에서 아무것도 안 뜨고 끝날 때가 있어 쓰지 않는다 (2026-12-06 실제 사이트에서 확인)
+let gsiInit = false;
 async function google() {
-  try {
-    await loadGsi();
-    const idToken = await new Promise((resolve, reject) => {
-      window.google.accounts.id.initialize({ client_id: NADO_GOOGLE_WEB_ID, ux_mode: 'popup', callback: r => r?.credential ? resolve(r.credential) : reject({ code: 'bad_google' }) });
-      window.google.accounts.id.prompt(n => { if (n?.isNotDisplayed?.() || n?.isSkippedMoment?.()) { const b = $('#gsi-box'); b.hidden = false; b.replaceChildren(); window.google.accounts.id.renderButton(b, { theme: 'outline', size: 'large', locale: S.lang }); } });
-    });
-    await signed(await call('/v1/auth/google', { method: 'POST', body: { idToken, device: '나도컷 웹', scopes: ['points'] } }));
-  } catch (e) { problem(t('prob.login'), e); }
+  try { await loadGsi(); } catch (e) { return problem(t('prob.login'), e); }
+  if (!gsiInit) {
+    window.google.accounts.id.initialize({ client_id: NADO_GOOGLE_WEB_ID, ux_mode: 'popup', callback: async r => {
+      try { if (!r?.credential) throw { code: 'bad_google' }; await signed(await call('/v1/auth/google', { method: 'POST', body: { idToken: r.credential, device: '나도컷 웹', scopes: ['points'] } })); }
+      catch (e) { problem(t('prob.login'), e); }
+    } });
+    gsiInit = true;
+  }
+  const b = $('#gsi-box'); b.replaceChildren();
+  try { window.google.accounts.id.renderButton(b, { theme: 'outline', size: 'large', text: 'signin_with', locale: S.lang }); } catch { return problem(t('prob.login'), { code: 'other' }); }
+  b.hidden = false; $('#b-google').hidden = true; hideTip();
 }
 async function devCode() { try { const r = await call('/v1/auth/start', { method: 'POST', body: { email: $('#dev-email').value.trim() } }); if (r.devCode) $('#dev-code').value = r.devCode; } catch (e) { problem(t('prob.login'), e); } }
 async function devVerify() { try { await signed(await call('/v1/auth/verify', { method: 'POST', body: { email: $('#dev-email').value.trim(), code: $('#dev-code').value.trim(), device: '나도컷 웹', scopes: ['points'] } })); } catch (e) { problem(t('prob.login'), e); } }
