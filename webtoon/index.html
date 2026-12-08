@@ -71,6 +71,8 @@ h1,h2{margin:0;letter-spacing:-.3px}
 .hero .pill{align-self:flex-start;padding:8px 16px;font-size:14px}
 .continue span{flex:1}
 .empty{color:var(--sub);text-align:center;padding:40px 0}
+.cover{position:relative}.r19{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#d9342b;color:#fff;font:700 12px/1 system-ui,sans-serif}.cover .r19{position:absolute;top:6px;right:6px}.cover.masked{background:repeating-linear-gradient(135deg,var(--panel) 0 10px,var(--bg2) 10px 20px)}.law19{color:#ff8a80;font-weight:700}
+.gate19{display:grid;justify-items:center;gap:10px}.gate19 .r19{width:44px;height:44px;font-size:18px}.gate19 h2{margin:0;color:var(--fg)}.gate19 .btn{display:inline-block;padding:10px 18px;border-radius:999px;background:var(--accent);color:var(--accent-fg);font-weight:700;text-decoration:none}
 /* 작품 화면 */
 .whead{display:flex;gap:14px;padding:16px 0}
 .whead .cover{width:120px;flex:none;border-radius:10px}
@@ -180,6 +182,9 @@ dialog h2{font-size:17px;padding:16px 18px 6px}
 .set small{display:block;color:var(--sub);font-size:12px}
 select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
 .dlg-foot{display:flex;justify-content:space-between;align-items:center;padding:12px 18px 16px;border-top:1px solid var(--line);color:var(--sub);font-size:12px}
+.rep-lead{margin:0;padding:0 18px 10px;color:var(--sub);font-size:13px}.set.rep{justify-content:flex-start;cursor:pointer}.set.rep input{margin:0}
+.set.rep-more{flex-direction:column;align-items:stretch;gap:6px}.rep-more textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;resize:vertical}
+.rep-msg{margin:0;padding:12px 18px;border-top:1px solid var(--line)}.rep-msg.bad{color:#ff8a80;font-weight:700}
 .toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--tip-bg);color:var(--tip-fg);padding:8px 14px;border-radius:10px;font-size:13.5px;z-index:90;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
 /* 웹소설: 웹툰·웹소설 고르기, 글 읽기 화면 (종이 색·글자 크기·줄 간격·여백·글꼴은 이 기기에 기억) */
@@ -237,6 +242,20 @@ body.tts-on #b-tts{color:var(--accent);font-weight:800}
   <div class="set"><label for="x-rate"><span data-i18n="txt.rate"></span><small data-i18n="txt.rate.sub"></small></label><select id="x-rate" data-tip-key="tip.txt.rate"><option value="0.8" data-i18n="txt.slow"></option><option value="1" data-i18n="txt.normal"></option><option value="1.25" data-i18n="txt.fast"></option></select></div>
   <div class="dlg-foot"><button class="pill ghost" id="b-text-reset" data-tip-key="tip.txt.reset" data-i18n="txt.reset"></button><button class="pill ghost" id="b-text-close" data-tip-key="tip.close" data-i18n="btn.close"></button></div>
 </dialog>
+<dialog id="dlg-report" aria-labelledby="rep-h">
+  <h2 id="rep-h" data-i18n="rep.title"></h2>
+  <div id="rep-form">
+    <p class="rep-lead" data-i18n="rep.lead"></p>
+    <label class="set rep" data-tip-key="tip.rep.minor"><input type="radio" name="rep" value="minor" data-tip-key="tip.rep.minor"><span data-i18n="rep.minor"></span></label>
+    <label class="set rep" data-tip-key="tip.rep.real_person"><input type="radio" name="rep" value="real_person" data-tip-key="tip.rep.real_person"><span data-i18n="rep.real_person"></span></label>
+    <label class="set rep" data-tip-key="tip.rep.illegal_filming"><input type="radio" name="rep" value="illegal_filming" data-tip-key="tip.rep.illegal_filming"><span data-i18n="rep.illegal_filming"></span></label>
+    <label class="set rep" data-tip-key="tip.rep.obscene"><input type="radio" name="rep" value="obscene" data-tip-key="tip.rep.obscene"><span data-i18n="rep.obscene"></span></label>
+    <label class="set rep" data-tip-key="tip.rep.rating_low"><input type="radio" name="rep" value="rating_low" data-tip-key="tip.rep.rating_low"><span data-i18n="rep.rating_low"></span></label>
+    <label class="set rep-more" data-tip-key="tip.rep.text"><span data-i18n="rep.text"></span><textarea id="rep-text" rows="2" maxlength="300" data-tip-key="tip.rep.text"></textarea></label>
+  </div>
+  <p id="rep-msg" class="rep-msg" role="status" hidden></p>
+  <div class="dlg-foot"><button class="pill ghost" id="b-rep-cancel" data-tip-key="tip.rep.cancel"></button><button class="pill" id="b-rep-send" data-tip-key="tip.rep.send" data-i18n="rep.send"></button></div>
+</dialog>
 <script>
 'use strict';
 // ── 번역 사전 (한국어가 원본, 영어는 번역) ──
@@ -246,7 +265,7 @@ const I18N = {
     'tip.up': '나도컷 첫 화면\n웹툰·영상 플랫폼 나도컷의 첫 화면으로 가요.',
     'home.continue': '이어 보기', 'home.works': '작품', 'home.empty': '아직 올라온 작품이 없어요.', 'home.loadFail': '작품 목록을 불러오지 못했어요.',
     'work.eps': '{n}화', 'work.first': '첫 화 보기', 'work.resume': '{n}화 이어 보기', 'work.by': '글·그림 {a}',
-    'work.list': '회차 {n}개', 'work.sortNew': '최신 화부터', 'work.sortOld': '1화부터', 'work.notFound': '작품을 찾을 수 없어요.',
+    'work.list': '회차 {n}개', 'work.sortNew': '최신 화부터', 'work.sortOld': '1화부터', 'work.notFound': '작품을 찾을 수 없어요.', 'gate19.h': '19세 작품이에요', 'gate19.p': '청소년은 볼 수 없어요. 나도컷에서 로그인하고 나이 확인(한국은 휴대폰 본인 인증)을 하면 볼 수 있어요.', 'gate19.go': '나도컷에서 확인하기', 'tip.gate19': '나도컷에서 확인하기\n나도컷 첫 화면으로 가서 로그인하고 나이를 확인해요(한국은 휴대폰 본인 인증). 확인하면 계정 메뉴의 [성인 작품 보기]가 켜져요.', 'card.r19': '19세 작품', 'law19': '19세 미만 구독 불가 · 청소년 이용불가', 'tip.masked': '19세 작품\n19세 미만 구독 불가. 성인 확인 전에는 제목과 그림을 가려요. 누르면 확인 안내로 가요.',
     'ep.label': '{n}화', 'ep.noImage': '그림 준비 중 · 장면', 'ep.end': '{n}화 끝', 'ep.endSub': '다음 화도 이어서 보세요.', 'ep.last': '마지막 화예요. 다음 화를 기다려 주세요.',
     'ep.loadFail': '이 화를 불러오지 못했어요.',
     'btn.back': '←', 'btn.prev': '이전 화', 'btn.next': '다음 화', 'btn.list': '목록', 'btn.close': '닫기', 'btn.top': '맨 위로',
@@ -283,6 +302,14 @@ const I18N = {
     'tip.next': '다음 화 (→)\n바로 다음 화로 가요.',
     'tip.list': '목록\n이 작품의 회차 목록으로 가요.',
     'tip.top': '맨 위로\n이 화의 처음으로 올라가요.',
+    'btn.report': '신고', 'btn.cancel': '취소', 'tip.report': '신고\n이 화에 문제가 있으면 사유를 골라 운영자에게 알려요. 미성년 묘사·실존 인물 신고는 바로 비공개가 되고 운영자가 24시간 안에 확인해요.',
+    'rep.title': '이 화 신고', 'rep.lead': '어떤 문제인지 골라 주세요. 신고한 사람은 작가에게 알리지 않아요.', 'rep.send': '신고하기',
+    'rep.minor': '미성년 묘사', 'rep.real_person': '실존 인물', 'rep.illegal_filming': '불법 촬영물', 'rep.obscene': '음란', 'rep.rating_low': '등급이 낮게 됨',
+    'tip.rep.minor': '미성년 묘사\n미성년자로 보이는 인물이 성적으로 그려졌어요. 바로 비공개가 되고 운영자가 확인해요.', 'tip.rep.real_person': '실존 인물\n실제 사람(연예인·일반인)을 허락 없이 그렸거나 성적으로 그렸어요. 바로 비공개가 되고 운영자가 확인해요.',
+    'tip.rep.illegal_filming': '불법 촬영물\n몰래 찍었거나 동의 없이 퍼뜨린 사진·영상이 들어 있어요.', 'tip.rep.obscene': '음란\n성기 노출 등 나도컷 기준을 넘는 음란한 내용이에요.', 'tip.rep.rating_low': '등급이 낮게 됨\n19세 내용인데 전체·12세·15세로 올라왔어요.',
+    'rep.text': '덧붙일 말 (안 써도 돼요)', 'tip.rep.text': '덧붙일 말\n몇 번째 컷인지 등 운영자가 확인할 때 도움이 되는 내용을 300자까지 적어요.', 'tip.rep.send': '신고하기\n고른 사유로 운영자에게 보내요.', 'tip.rep.cancel': '취소·닫기\n신고 창을 닫아요.',
+    'rep.pick': '신고 사유를 하나 골라 주세요.', 'rep.done': '신고했어요. 운영자가 확인해요.', 'rep.doneHidden': '신고했어요. 이 화는 바로 비공개가 됐고 운영자가 24시간 안에 확인해요.',
+    'rep.net': '인터넷 연결을 확인하고 다시 눌러 주세요.', 'rep.many': '오늘 신고할 수 있는 횟수를 넘었어요. 내일 다시 해 주세요.', 'rep.own': '내가 올린 작품은 신고할 수 없어요.', 'rep.fail': '신고를 보내지 못했어요. 잠시 뒤 다시 해 주세요.',
     'home.fav': '관심 웹툰', 'home.tabEmpty': '이 요일에 올라오는 작품이 없어요.', 'tab.all': '전체', 'tab.done': '완결',
     'day.mon': '월', 'day.tue': '화', 'day.wed': '수', 'day.thu': '목', 'day.fri': '금', 'day.sat': '토', 'day.sun': '일',
     'work.fav': '관심', 'work.done': '완결', 'work.days': '{d} 연재', 'badge.done': '완결', 'badge.new': '새 화 {n}',
@@ -313,7 +340,7 @@ const I18N = {
     'tip.up': 'NadoCut home\nGo to the front page of NadoCut, the webtoon and video platform.',
     'home.continue': 'Continue', 'home.works': 'Series', 'home.empty': 'No series yet.', 'home.loadFail': 'Could not load the series list.',
     'work.eps': '{n} ep.', 'work.first': 'Read Ep. 1', 'work.resume': 'Continue Ep. {n}', 'work.by': 'By {a}',
-    'work.list': '{n} episodes', 'work.sortNew': 'Newest first', 'work.sortOld': 'From Ep. 1', 'work.notFound': 'Series not found.',
+    'work.list': '{n} episodes', 'work.sortNew': 'Newest first', 'work.sortOld': 'From Ep. 1', 'work.notFound': 'Series not found.', 'gate19.h': 'This series is 19+', 'gate19.p': 'Minors cannot view it. Sign in on NadoCut and confirm your age (in Korea, mobile identity verification) to view it.', 'gate19.go': 'Confirm on NadoCut', 'tip.gate19': 'Confirm on NadoCut\nGo to the NadoCut home page, sign in and confirm your age (in Korea, mobile identity verification). Once confirmed, [Show adult series] in the account menu turns on.', 'card.r19': '19+ series', 'law19': 'Adults only · Not for minors', 'tip.masked': '19+ series\nNot for readers under 19. The title and pictures stay hidden until you confirm your age. Press to see how to confirm.',
     'ep.label': 'Ep. {n}', 'ep.noImage': 'Art coming · Scene', 'ep.end': 'End of Ep. {n}', 'ep.endSub': 'Keep reading the next episode.', 'ep.last': 'This is the latest episode. Stay tuned.',
     'ep.loadFail': 'Could not load this episode.',
     'btn.back': '←', 'btn.prev': 'Previous', 'btn.next': 'Next', 'btn.list': 'List', 'btn.close': 'Close', 'btn.top': 'Top',
@@ -350,6 +377,14 @@ const I18N = {
     'tip.next': 'Next (→)\nGo to the next episode.',
     'tip.list': 'List\nGo to this series\' episode list.',
     'tip.top': 'Top\nBack to the start of this episode.',
+    'btn.report': 'Report', 'btn.cancel': 'Cancel', 'tip.report': 'Report\nIf something is wrong with this episode, pick a reason and tell the moderators. Reports of minors or real people hide the episode right away, and moderators check within 24 hours.',
+    'rep.title': 'Report this episode', 'rep.lead': 'Choose what is wrong. The author is not told who reported.', 'rep.send': 'Send report',
+    'rep.minor': 'Depicts a minor', 'rep.real_person': 'Real person', 'rep.illegal_filming': 'Illegal filming', 'rep.obscene': 'Obscene', 'rep.rating_low': 'Rating too low',
+    'tip.rep.minor': 'Depicts a minor\nSomeone who looks underage is drawn sexually. The episode is hidden right away and moderators check it.', 'tip.rep.real_person': 'Real person\nA real person (celebrity or private person) is drawn without permission or sexually. The episode is hidden right away and moderators check it.',
+    'tip.rep.illegal_filming': 'Illegal filming\nContains photos or video taken secretly or shared without consent.', 'tip.rep.obscene': 'Obscene\nObscene content beyond NadoCut rules, such as visible genitals.', 'tip.rep.rating_low': 'Rating too low\n19+ content posted as All, 12+ or 15+.',
+    'rep.text': 'Anything to add (optional)', 'tip.rep.text': 'Anything to add\nUp to 300 characters to help the moderators, such as which cut.', 'tip.rep.send': 'Send report\nSends the chosen reason to the moderators.', 'tip.rep.cancel': 'Cancel / Close\nCloses the report window.',
+    'rep.pick': 'Please choose a reason.', 'rep.done': 'Reported. Moderators will check it.', 'rep.doneHidden': 'Reported. This episode is now hidden, and moderators will check it within 24 hours.',
+    'rep.net': 'Check your internet connection and try again.', 'rep.many': 'You have reached today\'s report limit. Please try again tomorrow.', 'rep.own': 'You cannot report your own work.', 'rep.fail': 'Could not send the report. Please try again later.',
     'home.fav': 'My favorites', 'home.tabEmpty': 'No series update on this day.', 'tab.all': 'All', 'tab.done': 'Completed',
     'day.mon': 'Mon', 'day.tue': 'Tue', 'day.wed': 'Wed', 'day.thu': 'Thu', 'day.fri': 'Fri', 'day.sat': 'Sat', 'day.sun': 'Sun',
     'work.fav': 'Favorite', 'work.done': 'Completed', 'work.days': 'Updates {d}', 'badge.done': 'END', 'badge.new': '{n} new',
@@ -427,8 +462,24 @@ const BASE = 'works/';
 let catalog = null;
 const epCache = {};
 const waiting = {};
-// 19세 작품(rating '19', 작품 단위)은 성인 인증이 생기기 전까지 목록·검색·추천·주소 어디서도 안 보인다 (adult/운영안.md)
-const forReaders = c => ({ ...c, works: (c.works || []).filter(w => String(w.rating || 'all') !== '19') });
+// 19세 작품(rating '19', 작품 단위): 나도컷 첫 화면에서 로그인 + 만 18세 이상 확인 + [성인 작품 보기]를 켠 독자에게만 (adult/운영안.md, 2026-12-06)
+// 계정은 나도컷 첫 화면과 같은 저장 'nadocut-reader'. 19세 작품은 서버 작품만(정적 목록의 19세는 늘 뺀다), 서버가 계정을 다시 확인한다
+const reader = (() => { try { return JSON.parse(localStorage.getItem('nadocut-reader')) || {}; } catch { return {}; } })();
+const adultOn = () => !!(reader.token && reader.adultView);
+const authH = () => adultOn() ? { authorization: 'Bearer ' + reader.token } : {};
+// 서버가 확인 안 한 독자에게 주는 19세 자리(masked: 제목·표지 없음)는 가린 칸으로 보여 주고, 누르면 인증 안내 (adult/법·규제.md 1-1)
+const forReaders = (c, api) => ({ ...c, works: (c.works || []).filter(w => String(w.rating || 'all') !== '19' || (api && (adultOn() || w.masked))).map(w => w.masked ? { ...w, title: t('card.r19'), author: t('law19'), episodes: [] } : w) });
+// 19세 작품의 그림은 계정을 실어 받아야 해서(공용 캐시 X) 주소 대신 표시만 두고, 화면에 붙으면 받아서 바꾼다
+const A19 = 'about:blank#nado19=', a19got = {};
+function fill19(root) {
+  if (!root || typeof root.querySelectorAll !== 'function' || !adultOn()) return;
+  for (const x of root.querySelectorAll('[src^="about:blank#nado19="],[poster^="about:blank#nado19="]')) for (const at of ['src', 'poster']) {
+    const v = x.getAttribute(at); if (!v || !v.startsWith(A19)) continue;
+    const u = v.slice(A19.length);
+    (a19got[u] ||= fetch(u, { headers: authH() }).then(r => r.ok ? r.blob() : Promise.reject(r.status)).then(b => URL.createObjectURL(b))).then(o => { if (x.getAttribute(at) === v) x.setAttribute(at, o); }, () => { delete a19got[u]; });
+  }
+}
+if (typeof MutationObserver === 'function') new MutationObserver(() => fill19(window.document)).observe(window.document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'poster'] });
 window.NADO_CATALOG = c => { catalog = forReaders(c); (waiting.catalog || []).forEach(f => f()); delete waiting.catalog; };
 window.NADO_EP = (id, n, text) => { const k = id + '/' + n; epCache[k] = text; (waiting[k] || []).forEach(f => f()); delete waiting[k]; };
 // 한 파일판(build-single.js): 목록·화·그림을 미리 넣어 둔 것
@@ -449,12 +500,13 @@ const NADO_API = 'https://nado-api.atr2023korea.workers.dev';   // 나도 서버
 const API = (() => { try { return localStorage.getItem('nado.pubApi') || NADO_API; } catch { return NADO_API; } })();   // 시험용으로 로컬 서버를 쓸 때만 바꿈
 const apiIds = new Set();
 let apiCatP = null, merged = false;
-const fetchApiCatalog = (fresh = false) => (PRE || typeof fetch !== 'function' || !/^https?:$/.test(location.protocol)) ? Promise.resolve(null)
-  : fetch(API + '/v1/pub/catalog', fresh ? { cache: 'no-cache' } : {}).then(r => r.ok ? r.json() : null).catch(() => null);
-async function getCatalog(fresh = false) {
+// 브라우저 캐시는 로그인 머리를 가리지 않는다: 성인 보기를 켠 직후 예전 목록(가린 19세)을 받지 않게 늘 서버에 다시 묻는다
+const fetchApiCatalog = () => (PRE || typeof fetch !== 'function' || !/^https?:$/.test(location.protocol)) ? Promise.resolve(null)
+  : fetch(API + '/v1/pub/catalog', { headers: authH(), cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
+async function getCatalog() {
   if (catalog && merged) return;
-  const [st, sv] = await Promise.allSettled([loadScript(BASE + 'catalog.js', 'catalog', () => catalog), apiCatP ||= fetchApiCatalog(fresh)]);
-  const api = sv.status === 'fulfilled' && sv.value ? forReaders(sv.value).works || [] : [];
+  const [st, sv] = await Promise.allSettled([loadScript(BASE + 'catalog.js', 'catalog', () => catalog), apiCatP ||= fetchApiCatalog()]);
+  const api = sv.status === 'fulfilled' && sv.value ? forReaders(sv.value, true).works || [] : [];
   if (!catalog && !api.length) throw st.reason || new Error('catalog');
   if (!catalog) catalog = { v: 1, works: [] };
   if (merged) return;
@@ -465,13 +517,15 @@ async function getCatalog(fresh = false) {
 async function getEp(id, n) {
   if (apiIds.has(id)) {
     const k = id + '/' + n;
-    if (epCache[k] == null) { const r = await fetch(`${API}/v1/pub/works/${encodeURIComponent(id)}/${n}`); if (!r.ok) throw new Error(String(r.status)); epCache[k] = await r.text(); }
+    if (epCache[k] == null) { const r = await fetch(`${API}/v1/pub/works/${encodeURIComponent(id)}/${n}`, { headers: authH() }); if (!r.ok) throw new Error(String(r.status)); epCache[k] = await r.text(); }
     return epCache[k];
   }
   return loadScript(`${BASE}${id}/${n}.js`, id + '/' + n, () => epCache[id + '/' + n] != null).then(() => epCache[id + '/' + n]);
 }
 // 서버 작품의 그림 'assets/<해시>.webp' → 서버 그림 주소
-const assetUrl = (id, a) => PRE?.assets[id + '/' + a] || (apiIds.has(id) && /^assets\/[0-9a-f]{64}\.\w+$/.test(a) ? API + '/v1/pub/img/' + a.slice(7) : BASE + id + '/' + a.split('/').map(encodeURIComponent).join('/'));
+const assetUrl = (id, a) => PRE?.assets[id + '/' + a] || (apiIds.has(id) && /^assets\/[0-9a-f]{64}\.\w+$/.test(a) ? (is19(id) ? A19 : '') + API + '/v1/pub/img/' + a.slice(7) : BASE + id + '/' + a.split('/').map(encodeURIComponent).join('/'));
+const is19 = id => String(catalog?.works.find(w => w.id === id)?.rating || '') === '19';
+let gate19 = '';   // 공유 링크로 들어온 19세 작품인데 확인 안 한 독자 (서버 403 adult_required)
 
 // ── 나도콘티(.ndc) 읽기: 읽는 화면에 필요한 칸만 (콘티·장면·대사·결과), 모르는 칸은 무시 ──
 const FIELD = { '콘티': 'conti', 'conti': 'conti', 'storyboard': 'conti', '장면': 'scene', 'scene': 'scene', '대사': 'lines', 'dialogue': 'lines', '결과': 'result', 'results': 'result', 'result': 'result' };
@@ -555,11 +609,11 @@ async function route() {
     await getCatalog();
     // 앱을 켜 둔 사이 나도보드에서 새로 올린 작품: 목록에 없으면 서버 목록을 한 번 더 받는다
     if (id && !KINDS.includes(id) && !findWork(id) && apiCatP) {
-      apiCatP = null; merged = false; await getCatalog(true);
+      apiCatP = null; merged = false; await getCatalog();
       // 방금 올린 작품은 목록(서버 캐시 60초)에 아직 없을 수 있다 → 작품 하나를 바로 물어 넣는다
       if (!findWork(id) && /^[\w-]{1,64}$/.test(id) && !PRE && typeof fetch === 'function' && /^https?:$/.test(location.protocol)) {
-        const one = await fetch(`${API}/v1/pub/works/${encodeURIComponent(id)}`, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
-        const ok = one && one.id === id && forReaders({ works: [one] }).works[0];
+        const one = await fetch(`${API}/v1/pub/works/${encodeURIComponent(id)}`, { cache: 'no-cache', headers: authH() }).then(async r => r.ok ? r.json() : (r.status === 403 && (await r.json().catch(() => ({}))).error === 'adult_required' && (gate19 = id), null)).catch(() => null);
+        const ok = one && one.id === id && forReaders({ works: [one] }, true).works[0];
         if (ok) { apiIds.add(id); catalog.works.push(ok); }
       }
     }
@@ -568,13 +622,16 @@ async function route() {
     return;
   }
   if (KINDS.includes(id)) { S.kind = id; save(); return renderHome(); }
+  if (id && ((gate19 === id && !findWork(id)) || findWork(id)?.masked)) return renderGate19();
   if (id && n) return renderReader(id, +n);
   if (id) return renderWork(id);
   renderHome();
 }
 const findWork = id => catalog.works.find(w => w.id === id);
 function coverEl(w, cls = 'cover') {
-  return el('div', { class: cls }, w.cover ? el('img', { src: assetUrl(w.id, w.cover), alt: '', loading: 'lazy' }) : el('span', { class: 'ph' }, w.title.slice(0, 1)));
+  if (w.masked) return el('div', { class: cls + ' masked' }, el('b', { class: 'r19', role: 'img', 'aria-label': t('card.r19') }, '19'));
+  return el('div', { class: cls }, w.cover ? el('img', { src: assetUrl(w.id, w.cover), alt: '', loading: 'lazy' }) : el('span', { class: 'ph' }, w.title.slice(0, 1)),
+    String(w.rating) === '19' ? el('b', { class: 'r19', role: 'img', 'aria-label': t('card.r19') }, '19') : null);
 }
 
 // 요일 탭: 전체 · 월~일 · 완결 (works의 days / done)
@@ -599,6 +656,7 @@ const unread = w => { const r = new Set(store.read[w.id] || []); return w.episod
 function workCard(w) {
   const badge = w.done ? el('span', { class: 'badge done' }, t('badge.done'))
     : (store.read[w.id]?.length && unread(w)) ? el('span', { class: 'badge up' }, t('badge.new', { n: unread(w) })) : null;
+  if (w.masked) return el('a', { class: 'wcard', href: H.work(w.id), 'data-tip': t('tip.masked') }, el('div', { class: 'cwrap' }, coverEl(w)), el('div', { class: 'meta' }, el('b', {}, w.title), el('small', { class: 'law19' }, t('law19'))));
   return el('a', { class: 'wcard', href: H.work(w.id), 'data-tip': t('tip.work', { t: w.title }) },
     el('div', { class: 'cwrap' }, coverEl(w), badge),
     el('div', { class: 'meta' }, el('b', {}, w.title), el('small', {}, w.author || '')));
@@ -614,9 +672,10 @@ function renderHome() {
   wrap.append(kinds);
   catalog = { ...catalog, works: kindWorks };
   // 가장 최근에 읽은 작품 (첫머리 배너에서 이어 보기)
-  const recent = Object.entries(store.last).sort((a, b) => b[1].at - a[1].at).find(([id]) => findWork(id));
+  // 가린 19세 자리(확인 안 한 독자)는 첫머리 배너에 올리지 않는다: 제목 없는 "19세 작품"이 '오늘 밤 읽을 이야기'가 되지 않게
+  const recent = Object.entries(store.last).sort((a, b) => b[1].at - a[1].at).find(([id]) => findWork(id) && !findWork(id).masked);
   // 오늘 밤 읽을 이야기
-  const pick = (recent && findWork(recent[0])) || catalog.works[0];
+  const pick = (recent && findWork(recent[0])) || catalog.works.find(w => !w.masked);
   if (pick) {
     const l = store.last[pick.id];
     wrap.append(el('section', { class: 'hero' }, coverEl(pick),
@@ -652,6 +711,12 @@ function renderHome() {
   app.replaceChildren(wrap);
 }
 
+// 19세 작품 안내: 제목·그림 없이, 나도컷 첫 화면에서 로그인·만 18세 이상 확인하도록
+function renderGate19() {
+  document.title = `${t('gate19.h')} · ${t('app.name')}`;
+  app.replaceChildren(el('div', { class: 'wrap empty gate19' }, el('b', { class: 'r19' }, '19'), el('h2', {}, t('gate19.h')), el('p', { class: 'law19' }, t('law19')), el('p', {}, t('gate19.p')),
+    el('a', { class: 'btn', href: '../?adult=1', 'data-tip': t('tip.gate19') }, t('gate19.go'))));
+}
 function renderWork(id) {
   const w = findWork(id);
   if (!w) { app.replaceChildren(el('div', { class: 'wrap empty' }, t('work.notFound'))); return; }
@@ -672,7 +737,7 @@ function renderWork(id) {
   fill();
   const wrap = el('div', { class: 'wrap' },
     el('div', { class: 'whead' }, coverEl(w),
-      el('div', { class: 'winfo' }, el('h1', {}, w.title),
+      el('div', { class: 'winfo' }, el('h1', {}, w.title), String(w.rating) === '19' ? el('div', { class: 'law19' }, t('law19')) : null,
         w.author ? el('div', { class: 'by' }, t(kindOf(w) === 'novel' ? 'novel.by' : 'work.by', { a: w.author })) : null,
         daysText(w) ? el('div', { class: 'days' }, daysText(w)) : null,
         favBtn(id))),
@@ -789,7 +854,8 @@ async function renderReader(id, n) {
       el('span', { class: 't' }, el('small', {}, t('ep.nextUp')), el('b', {}, t('ep.label', { n: next.n }) + (next.title ? ' · ' + next.title : ''))),
       el('span', { class: 'go' }, '›'))
       : el('p', {}, t('ep.last')),
-    el('button', { class: 'pill ghost', 'data-tip-key': 'tip.top', onclick: () => window.scrollTo(0, 0) }, '↑ ' + t('btn.top')));
+    el('button', { class: 'pill ghost', 'data-tip-key': 'tip.top', onclick: () => window.scrollTo(0, 0) }, '↑ ' + t('btn.top')),
+    apiIds.has(id) ? el('button', { class: 'pill ghost', id: 'b-report', 'data-tip-key': 'tip.report', onclick: () => openReport(id, n) }, t('btn.report')) : null);   // 회차 신고 (나도컷 서버 작품만)
   applyI18n(end);
   strip.append(end);
 
@@ -951,6 +1017,35 @@ $('#s-autonext').addEventListener('change', e => { S.autoNext = e.target.checked
 $('#s-autopay').addEventListener('change', e => { S.autoPay = e.target.checked; save(); const c = $('#c-autopay'); if (c) c.checked = S.autoPay; });
 $('#s-tips').addEventListener('change', e => { S.tips = e.target.checked; save(); hideTip(); toast(t(S.tips ? 'toast.tipsOn' : 'toast.tipsOff')); });
 window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
+
+// ── 회차 신고 (2026-12-07): 사유를 골라 나도컷 서버로. 미성년·실존 인물은 서버가 바로 비공개로 돌리고 운영자가 확인. 결과·오류는 창 안 가운데에 ──
+const dlgRep = $('#dlg-report');
+let repAt = null;
+const repMsg = (k, bad) => { const m = $('#rep-msg'); m.textContent = t(k); m.hidden = false; m.classList.toggle('bad', !!bad); };
+function openReport(id, n) {
+  repAt = { id, n };
+  for (const r of document.querySelectorAll('input[name="rep"]')) r.checked = false;
+  $('#rep-text').value = ''; $('#rep-msg').hidden = true; $('#rep-form').hidden = false;
+  $('#b-rep-send').hidden = false; $('#b-rep-send').disabled = false; $('#b-rep-cancel').textContent = t('btn.cancel');
+  dlgRep.showModal();
+}
+$('#b-rep-cancel').addEventListener('click', () => dlgRep.close());
+$('#b-rep-send').addEventListener('click', async () => {
+  const reason = document.querySelector('input[name="rep"]:checked')?.value;
+  if (!reason) return repMsg('rep.pick', true);
+  $('#b-rep-send').disabled = true;
+  let r = null;
+  try {
+    r = await fetch(`${API}/v1/pub/works/${encodeURIComponent(repAt.id)}/${repAt.n}/report`, { method: 'POST',
+      headers: { 'content-type': 'application/json', ...(reader.token ? { authorization: 'Bearer ' + reader.token } : {}) }, body: JSON.stringify({ reason, text: $('#rep-text').value }) });
+  } catch { }
+  $('#b-rep-send').disabled = false;
+  if (!r) return repMsg('rep.net', true);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) return repMsg(r.status === 429 ? 'rep.many' : r.status === 403 ? 'rep.own' : 'rep.fail', true);
+  $('#rep-form').hidden = true; $('#b-rep-send').hidden = true; $('#b-rep-cancel').textContent = t('btn.close');
+  repMsg(j.hidden ? 'rep.doneHidden' : 'rep.done');
+});
 
 // ── 설치형 웹앱 (PWA): http(s)에서만 ──
 let installEvt = null;

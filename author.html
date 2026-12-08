@@ -114,6 +114,7 @@ dialog p{white-space:pre-line;color:var(--muted)}
 
     <div id="detail" hidden>
       <h2 id="detail-h"></h2>
+      <p class="muted" id="detail-paid" tabindex="0" data-tip-key="tip.paid"></p>
       <div class="box">
         <div class="chart" id="chart" role="img"></div>
         <div class="axis"><span id="ax-from"></span><span id="ax-to"></span></div>
@@ -162,7 +163,8 @@ const I18N = {
     'tip.th.paid': '유료 조회수\n유료 회차를 포인트로 열어 읽은 횟수예요. 조회수 안에 들어 있어요.',
     'tip.th.eps': '화\n공개한 화 수예요.', 'tip.th.ep': '화\n화 번호와 제목이에요.', 'tip.th.status': '상태\n공개·예약·내림·막힘 중 지금 상태예요.',
     'tip.work': '{title}\n누르면 이 작품의 날짜별 막대와 화별 숫자를 봐요.',
-    'lg.views': '조회수', 'lg.paid': '그중 유료', 'ep': '{n}화',
+    'lg.views': '조회수', 'lg.paid': '그중 유료', 'paid.free': '유료 구간: 모두 무료', 'paid.guide': '유료 구간: 회사 가이드대로 · {from}화부터 한 화 {price}P', 'paid.custom': '유료 구간: 직접 정함 · {from}화부터 한 화 {price}P', 'paid.wait': ', 올린 지 {n}일 지나면 무료', 'paid.later': ' (나도컷 결제가 열리면 적용돼요)',
+    'tip.paid': '유료 구간\n몇 화부터 포인트로 열게 할지예요. 바꾸려면 나도보드에서 이 작품을 다시 올릴 때 [가이드대로]·[직접 정하기]·[모두 무료] 중에 고르세요.', 'ep': '{n}화',
     's.live': '공개', 's.scheduled': '예약', 's.review': '확인 중', 's.hidden': '내림', 's.blocked': '막힘',
     'chart.alt': '{from}부터 {to}까지 날짜별 조회수 막대',
     howCount: '조회수는 한국 시간 날짜로 모아요. 독자의 이메일·접속 주소 같은 개인 정보는 남기지 않고, 같은 날 같은 사람인지만 그날 하루 구분해요.',
@@ -189,7 +191,8 @@ const I18N = {
     'tip.th.paid': 'Paid views\nHow many times a paid episode was opened with points and read. Included in views.',
     'tip.th.eps': 'Episodes\nNumber of published episodes.', 'tip.th.ep': 'Episode\nEpisode number and title.', 'tip.th.status': 'Status\nPublished, scheduled, taken down or blocked.',
     'tip.work': '{title}\nPress to see daily bars and per-episode numbers for this work.',
-    'lg.views': 'Views', 'lg.paid': 'of which paid', 'ep': 'Ep. {n}',
+    'lg.views': 'Views', 'lg.paid': 'of which paid', 'paid.free': 'Paid episodes: all free', 'paid.guide': 'Paid episodes: company guide · from episode {from}, {price}P each', 'paid.custom': 'Paid episodes: set by you · from episode {from}, {price}P each', 'paid.wait': ', free {n} days after upload', 'paid.later': ' (takes effect once NadoCut payments open)',
+    'tip.paid': 'Paid episodes\nFrom which episode readers unlock with points. To change it, upload this work again from NadoBoard and choose Follow the guide, Set my own, or All free.', 'ep': 'Ep. {n}',
     's.live': 'Published', 's.scheduled': 'Scheduled', 's.review': 'Checking', 's.hidden': 'Taken down', 's.blocked': 'Blocked',
     'chart.alt': 'Daily views from {from} to {to}',
     howCount: 'Views are grouped by Korean date. No reader email or address is kept; readers are told apart only within the same day.',
@@ -275,6 +278,8 @@ function render() {
   $('#detail').hidden = !w;
   if (!w) return;
   $('#detail-h').textContent = t('detail.h', { title: w.title });
+  const pd = w.paid || { mode: 'free' };   // 유료 구간 (2026-12-07): 나도보드에서 올릴 때 고른 것
+  $('#detail-paid').textContent = pd.mode === 'free' || !pd.from ? t('paid.free') : t('paid.' + (pd.mode === 'custom' ? 'custom' : 'guide'), pd) + (pd.waitDays ? t('paid.wait', { n: pd.waitDays }) : '') + t('paid.later');
   const max = Math.max(1, ...w.daily.map(d => d.views));
   $('#chart').setAttribute('aria-label', t('chart.alt', { from: data.from, to: data.to }));
   $('#chart').replaceChildren(...w.daily.map(d => {
