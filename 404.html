@@ -23,6 +23,7 @@ p{line-height:1.65;word-break:keep-all;color:var(--muted);margin:0}
 .btn{display:inline-block;text-decoration:none;background:#22362c;color:var(--ink);border:1px solid #496353;border-radius:6px;padding:9px 14px;white-space:nowrap}
 .btn.primary{background:var(--mint);color:var(--mint-ink);border-color:var(--mint);font-weight:800}
 a:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+.biz{margin:40px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:12px;line-height:1.6;color:var(--muted)}
 #tip{position:fixed;z-index:100;max-width:min(300px,90vw);background:var(--tip-bg);color:var(--tip-fg);font-size:13px;line-height:1.55;padding:9px 12px;border-radius:8px;box-shadow:0 6px 20px #0008;pointer-events:none;opacity:0;transition:opacity .12s;white-space:pre-line}
 #tip.show{opacity:1}
 #tip b{display:block;font-size:13.5px;margin-bottom:2px;color:var(--tip-head)}
@@ -39,8 +40,10 @@ a:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
     <a class="btn" href="webtoon/" data-i18n="btn.toon" data-tip-key="tip.toon"></a>
     <a class="btn" href="webtoon/#novel" data-i18n="btn.novel" data-tip-key="tip.novel"></a>
   </div>
+  <footer><p class="biz" data-biz hidden></p></footer>
 </main>
 <div id="tip" role="tooltip"></div>
+<script src="biz.js"></script>
 <script>
 // 화면 문구: 한국어 먼저, 영어는 번역 (언어·말풍선 설정은 웹툰관·첫 화면과 같은 저장 'nadowebtoon')
 const I18N = {
@@ -54,6 +57,7 @@ const I18N = {
 const S = (() => { try { return (JSON.parse(localStorage.getItem('nadowebtoon')) || {}).set || {}; } catch { return {}; } })();
 const lang = S.lang === 'en' ? 'en' : 'ko', t = k => I18N[lang][k] ?? I18N.ko[k] ?? k;
 document.documentElement.lang = lang; document.title = t('title');
+if (typeof fillBiz === 'function') fillBiz(lang); // 꼬리말 사업자 정보 (nadocut/biz.js)
 document.querySelectorAll('[data-i18n]').forEach(e => { e.textContent = t(e.dataset.i18n); });
 document.querySelectorAll('[data-tip-key]').forEach(e => { e.dataset.tip = t(e.dataset.tipKey); });
 // 말풍선 (철칙 1): 마우스 올리기·키보드 포커스, 설정에서 끈 사람은 띄우지 않음

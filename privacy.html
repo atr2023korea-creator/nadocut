@@ -1,0 +1,187 @@
+<!doctype html>
+<!-- 나도컷 · nadocut.com · 개인정보처리방침 (나도컷 자체 방침 초안, 2026-12-08 총괄9 결정. 나도툴 privacy.html과 나도컷 약관 terms.html에 맞춘다. 사람 이름·연락처는 넣지 않는다 — 철칙 5) -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>나도컷 — 개인정보처리방침</title>
+<meta name="description" content="나도컷(nadocut.com) 개인정보처리방침: 받는 정보, 성인 확인, 결제·서버 위탁, 보관 기간, 기기 저장, 책임자.">
+<meta name="theme-color" content="#0a1110">
+<link rel="icon" href="webtoon/icon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:dark;--bg:#0a1110;--ink:#f4f8ef;--muted:#b9c9c0;--mint:#c6f490;--mint-ink:#0f2113;--line:#36463d;--card:#101c17;--warn:#ffcf8a;--tip-bg:#f4f8ef;--tip-fg:#0f2113;--tip-head:#2f7a3c}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;-webkit-text-size-adjust:100%}
+a{color:inherit;text-underline-offset:3px}
+a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+[hidden]{display:none!important}
+main{max-width:760px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-left)) 40px max(16px,env(safe-area-inset-right))}
+header{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:21px;text-decoration:none;letter-spacing:-.04em}
+.brand img{width:32px;height:32px;border-radius:8px}
+h1{font-size:26px;letter-spacing:-.04em;margin:6px 0 4px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px;padding:0;list-style:none}
+.toc a{display:inline-block;text-decoration:none;background:#22362c;border:1px solid #496353;border-radius:6px;padding:7px 12px;font-size:14px}
+.note{color:var(--warn);font-size:13px;margin:8px 0 0}
+.legal{line-height:1.75;word-break:keep-all}
+.legal h2{font-size:18px;margin:2em 0 .4em;scroll-margin-top:16px;color:var(--mint)}
+.legal p{margin:.4em 0;color:var(--muted)}
+.legal ol,.legal ul{padding-left:1.4em}
+.legal table{border-collapse:collapse;width:100%;font-size:14px;margin:.6em 0}
+.legal th,.legal td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;color:var(--muted)}
+.legal th{color:var(--ink)}
+.legal li{margin:.35em 0}
+.legal li[id]{scroll-margin-top:16px}
+.legal b{color:var(--ink)}
+footer{margin-top:28px;border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px;font-size:13px;color:var(--muted)}
+footer nav,.set{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.biz{margin:0;font-size:12px;line-height:1.6}
+#tip{position:fixed;z-index:100;max-width:min(300px,90vw);background:var(--tip-bg);color:var(--tip-fg);font-size:13px;line-height:1.55;padding:9px 12px;border-radius:8px;box-shadow:0 6px 20px #0008;pointer-events:none;opacity:0;transition:opacity .12s;white-space:pre-line}
+#tip.show{opacity:1}
+#tip b{display:block;font-size:13.5px;margin-bottom:2px;color:var(--tip-head)}
+</style>
+</head>
+<body>
+<main>
+  <header><a class="brand" href="./" data-tip-key="tip.home"><img src="webtoon/icon.svg" alt=""><span data-i18n="brand"></span></a></header>
+  <h1 data-i18n="h"></h1>
+  <ul class="toc">
+    <li><a href="#collect" data-i18n="toc.collect" data-tip-key="tip.toc.collect"></a></li>
+    <li><a href="#adult" data-i18n="toc.adult" data-tip-key="tip.toc.adult"></a></li>
+    <li><a href="#outsource" data-i18n="toc.outsource" data-tip-key="tip.toc.outsource"></a></li>
+    <li><a href="#keep" data-i18n="toc.keep" data-tip-key="tip.toc.keep"></a></li>
+  </ul>
+  <p class="note" id="ko-only" data-i18n="koOnly" hidden></p>
+  <div class="legal" lang="ko">
+<p>운영: 에이티알노바(ATR NOVA) · 시행일: 2026년 12월 1일</p>
+<p>에이티알노바(이하 "회사")는 나도컷(nadocut.com, 웹툰·웹소설·영상관과 작가 페이지, 이하 "서비스")을 운영하며, 개인정보를 꼭 필요한 만큼만 받습니다. 나도보드·나도 클라우드·나도 AI의 개인정보는 <a href="https://nadotool.com/privacy.html">나도툴 개인정보처리방침</a>을 따릅니다.</p>
+
+<h2 id="collect">1. 받는 정보와 쓰는 곳</h2>
+<ul>
+<li><b>로그인 없이 보기</b>: 무료 회차는 로그인 없이 볼 수 있으며, 이때 회사는 이용자를 알아볼 수 있는 정보를 받지 않습니다.</li>
+<li><b>독자 계정(구글 로그인)</b>: 구글 계정 고유 번호, 이메일 주소. 이름·사진·연락처는 받지 않습니다. 쓰는 곳: 로그인, 연 회차·포인트를 계정에 묶어 두기, 문의 답변.</li>
+<li><b>포인트 충전·환불</b>: 충전·환불 기록(주문 번호, 금액, 날짜, 결제 상태), 포인트 사용 기록(연 회차). 카드 번호 등 결제 수단 정보는 결제 대행사가 처리하며 회사는 받지 않습니다. 쓰는 곳: 충전·환불 처리, 법정 기록 보관.</li>
+<li><b>19세 콘텐츠 성인 확인</b>: 아래 <a href="#adult">「2. 성인 확인」</a>의 정보.</li>
+<li><b>작가(작품을 올리는 사람)</b>: 작가 이름(필명), 올린 작품과 회차, 게시·조치 기록.</li>
+<li><b>신고</b>: 신고한 작품·회차, 신고 사유와 적은 내용, 신고 날짜, 처리 결과. 쓰는 곳: 신고 검토와 조치, 법에 따른 수사기관 협조.</li>
+<li>광고에 쓰지 않으며, 법에 정한 경우가 아니면 다른 곳에 주지 않습니다.</li>
+</ul>
+
+<h2 id="adult">2. 성인 확인 (19세 콘텐츠)</h2>
+<ul>
+<li><b>국내(대한민국)</b>: 본인확인기관((주)다날)의 휴대전화 본인 인증으로 만 19세 이상인지 확인합니다. 회사는 인증 결과(성인 여부, 생년월일, 중복 가입 확인 값 등 필요한 값)만 받고, 주민등록번호와 휴대전화 번호는 받거나 저장하지 않습니다. 확인은 1년마다 다시 합니다.</li>
+<li><b>해외</b>: 생년월일 입력과 만 18세 이상 동의(자기 확인). 법으로 더 강한 확인을 요구하는 지역은 회사가 정한 제3자 연령 확인 서비스를 씁니다.</li>
+<li>쓰는 곳: 19세 작품을 보여 주거나 올릴 수 있는지 판단, 청소년 보호. 그 밖에는 쓰지 않습니다.</li>
+</ul>
+
+<h2 id="outsource">3. 맡기는 곳 (처리 위탁·국외 이전)</h2>
+<table>
+<tr><th>받는 곳</th><th>하는 일</th><th>나라</th></tr>
+<tr><td>Cloudflare, Inc.</td><td>서버 운영, 계정·충전·신고 기록과 작품 보관</td><td>미국 등 (Cloudflare 데이터센터)</td></tr>
+<tr><td>Google LLC</td><td>구글 로그인 확인</td><td>미국</td></tr>
+<tr><td>(주)포트원 · 토스페이먼츠(주)</td><td>포인트 충전 결제·취소</td><td>대한민국</td></tr>
+<tr><td>(주)다날 (본인확인기관, 포트원을 거쳐 연결)</td><td>국내 성인 확인 (휴대전화 본인 인증)</td><td>대한민국</td></tr>
+</table>
+<p>국외 이전은 서비스를 쓸 때 통신망으로 전송되며, 위 회사는 정해진 일에만 정보를 씁니다. 국외 이전을 원하지 않으면 로그인하지 않고 무료 회차만 보거나 탈퇴할 수 있습니다. 해외의 제3자 연령 확인 서비스의 이름은 계약을 마치면 이 표에 적습니다.</p>
+
+<h2 id="keep">4. 보관 기간</h2>
+<ul>
+<li>계정 정보: 탈퇴할 때까지. 탈퇴하면 바로 지웁니다.</li>
+<li>결제(충전)·취소 기록: 5년, 소비자 불만·분쟁 처리 기록: 3년(「전자상거래 등에서의 소비자보호에 관한 법률」). 탈퇴해도 이 기간 동안만 따로 보관합니다.</li>
+<li>성인 확인 결과: 확인한 날부터 1년(다시 확인할 때까지). 탈퇴하면 지웁니다.</li>
+<li>신고 기록: 신고한 회차에 붙여 두며 회차마다 최근 50건까지 남깁니다. 그 회차나 작품을 지우면 휴지통 30일이 지난 뒤 함께 지웁니다. 다만 미성년자 관련 성적 콘텐츠·불법촬영물 등 수사기관에 신고한 건은 수사·재판에 필요한 동안 따로 보관합니다.</li>
+</ul>
+
+<h2>5. 기기에 저장하는 것 (쿠키)</h2>
+<p>쿠키를 쓰지 않습니다. 이용자 기기의 브라우저 저장소에 다음만 둡니다: 로그인 상태(nadocut-reader), 화면 설정·읽던 곳·관심 작품(nadowebtoon), 결제 중 잠깐 쓰는 주문 표시(nadocut-pay-pending, 창을 닫으면 사라짐). 브라우저 설정에서 언제든 지울 수 있습니다.</p>
+
+<h2>6. 이용자의 권리</h2>
+<p>내 정보 보기·고치기·지우기·처리 중지와 탈퇴를 요청할 수 있습니다. 아래 메일로 보내 주시면 지체 없이 처리합니다.</p>
+
+<h2>7. 안전 조치</h2>
+<p>보안 연결(HTTPS)만 허용, 로그인 토큰은 해시로만 저장, 결제 수단 정보는 받지 않음, 관리자 접근은 2단계 확인과 접근 기록 관리.</p>
+
+<h2>8. 개인정보 보호책임자 · 청소년보호책임자</h2>
+<p>개인정보 보호책임자: 에이티알노바 대표 / 문의: <a href="mailto:help@nadotool.com">help@nadotool.com</a></p>
+<p>청소년보호책임자: 에이티알노바 청소년보호책임자 / 문의: <a href="mailto:help@nadotool.com">help@nadotool.com</a></p>
+<p>개인정보 침해 신고·상담: 개인정보침해신고센터(privacy.kisa.or.kr, 국번 없이 118), 개인정보분쟁조정위원회(kopico.go.kr).</p>
+
+<h2>9. 바뀔 때</h2>
+<p>이 방침이 바뀌면 시행 7일 전(중요한 변경은 30일 전)에 나도컷 첫 화면에 알립니다.</p>
+  </div>
+  <footer>
+    <nav>
+      <a href="./" data-i18n="foot.home" data-tip-key="tip.home"></a>
+      <a href="terms.html" data-i18n="foot.terms" data-tip-key="tip.foot.terms"></a>
+      <a href="points.html" data-i18n="foot.points" data-tip-key="tip.foot.points"></a>
+    </nav>
+    <div class="set">
+      <label><span data-i18n="set.lang"></span> <select id="s-lang" data-tip-key="tip.lang"><option value="ko">한국어</option><option value="en">English</option></select></label>
+      <label><input type="checkbox" id="s-tips" data-tip-key="tip.tipsToggle"> <span data-i18n="set.tips"></span></label>
+    </div>
+    <p class="biz" data-biz hidden></p>
+  </footer>
+</main>
+<div id="tip" role="tooltip"></div>
+<script src="biz.js"></script>
+<script>
+'use strict';
+// 화면 문구: 한국어가 원본, 영어는 번역 (철칙 2). 방침 본문은 한국어가 공식 문서
+const I18N = {
+  ko: {
+    brand: '나도컷', title: '나도컷 — 개인정보처리방침', h: '개인정보처리방침', koOnly: '',
+    'toc.collect': '받는 정보', 'toc.adult': '성인 확인', 'toc.outsource': '맡기는 곳', 'toc.keep': '보관 기간',
+    'tip.toc.collect': '받는 정보\n독자 계정·충전·신고 때 어떤 정보를 받고 어디에 쓰는지 봐요.', 'tip.toc.adult': '성인 확인\n19세 콘텐츠를 위해 휴대전화 본인 인증에서 무엇을 받는지 봐요.',
+    'tip.toc.outsource': '맡기는 곳\n서버·결제·본인 인증을 맡긴 곳과 나라를 봐요.', 'tip.toc.keep': '보관 기간\n계정·결제·성인 확인·신고 기록을 얼마나 두는지 봐요.',
+    'foot.home': '나도컷 첫 화면', 'foot.terms': '이용약관', 'foot.points': '포인트 충전',
+    'tip.home': '나도컷 첫 화면\n웹툰관으로 돌아가요.', 'tip.foot.terms': '이용약관\n나도컷 이용약관·환불 규정을 봐요.', 'tip.foot.points': '포인트 충전\n포인트를 충전하고 충전 기록·환불 요청을 봐요.',
+    'set.lang': '언어', 'tip.lang': '언어\n화면 글자를 한국어 또는 영어로 바꿔요.', 'set.tips': '사용법 말풍선', 'tip.tipsToggle': '사용법 말풍선\n끄면 버튼 설명이 뜨지 않아요. 익숙해졌을 때 꺼 두세요.',
+  },
+  en: {
+    brand: 'NadoCut', title: 'NadoCut — Privacy Policy', h: 'Privacy Policy', koOnly: 'The policy below is in Korean only. The Korean text is the official version. Questions: help@nadotool.com',
+    'toc.collect': 'What we collect', 'toc.adult': 'Adult verification', 'toc.outsource': 'Processors', 'toc.keep': 'Retention',
+    'tip.toc.collect': 'What we collect\nWhat we receive for reader accounts, charges and reports, and what it is used for.', 'tip.toc.adult': 'Adult verification\nWhat we receive from mobile identity verification for 19+ content.',
+    'tip.toc.outsource': 'Processors\nWho runs our servers, payments and identity verification, and in which country.', 'tip.toc.keep': 'Retention\nHow long we keep account, payment, verification and report records.',
+    'foot.home': 'NadoCut home', 'foot.terms': 'Terms of Use', 'foot.points': 'Charge points',
+    'tip.home': 'NadoCut home\nBack to the webtoon hall.', 'tip.foot.terms': 'Terms of Use\nSee the NadoCut terms of use and refund policy.', 'tip.foot.points': 'Charge points\nCharge points and see your charge history and refund requests.',
+    'set.lang': 'Language', 'tip.lang': 'Language\nSwitch the interface between Korean and English.', 'set.tips': 'Help tooltips', 'tip.tipsToggle': 'Help tooltips\nWhen off, button descriptions do not appear. Turn off once you are used to it.',
+  },
+};
+// 설정: 웹툰관·첫 화면과 같은 저장 (언어·말풍선)
+const store = (() => { try { return JSON.parse(localStorage.getItem('nadowebtoon')) || {}; } catch { return {}; } })();
+const S = store.set = store.set || { lang: 'ko', theme: 'dusk', tips: true, speed: 3 };
+{ const q = new URLSearchParams(location.search).get('lang'); if (q === 'ko' || q === 'en') S.lang = q; }
+function saveSet() { try { const o = JSON.parse(localStorage.getItem('nadowebtoon')) || {}; o.set = S; localStorage.setItem('nadowebtoon', JSON.stringify(o)); } catch { } }
+const t = k => I18N[S.lang]?.[k] ?? I18N.ko[k] ?? k;
+const $ = q => document.querySelector(q);
+function render() {
+  document.documentElement.lang = S.lang; document.title = t('title');
+  document.querySelectorAll('[data-i18n]').forEach(e => { e.textContent = t(e.dataset.i18n); });
+  document.querySelectorAll('[data-tip-key]').forEach(e => { e.dataset.tip = t(e.dataset.tipKey); });
+  $('#ko-only').hidden = S.lang === 'ko';
+  $('#s-lang').value = S.lang; $('#s-tips').checked = S.tips !== false;
+  fillBiz(S.lang);
+}
+$('#s-lang').onchange = e => { S.lang = e.target.value; saveSet(); render(); };
+$('#s-tips').onchange = e => { S.tips = e.target.checked; saveSet(); hideTip(); };
+// 말풍선 (철칙 1): 마우스 올리기·키보드 포커스·길게 누르기, 아래 설정에서 끄기
+const tipEl = $('#tip'); let pressTimer = null;
+function showTip(g) {
+  if (S.tips === false || !g?.dataset.tip) return hideTip();
+  const [head, ...rest] = g.dataset.tip.split('\n'), b = document.createElement('b'); b.textContent = head;
+  tipEl.replaceChildren(b, rest.join('\n')); tipEl.classList.add('show');
+  const r = g.getBoundingClientRect(), w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+  let y = r.bottom + 8; if (y + h > innerHeight - 8) y = r.top - h - 8;
+  tipEl.style.left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8) + 'px'; tipEl.style.top = Math.max(8, y) + 'px';
+}
+function hideTip() { tipEl.classList.remove('show'); }
+document.addEventListener('mouseover', e => showTip(e.target.closest?.('[data-tip]')));
+document.addEventListener('focusin', e => showTip(e.target.closest?.('[data-tip]')));
+document.addEventListener('focusout', hideTip);
+document.addEventListener('touchstart', e => { const g = e.target.closest?.('[data-tip]'); clearTimeout(pressTimer); if (g) pressTimer = setTimeout(() => showTip(g), 500); }, { passive: true });
+['touchend', 'touchmove', 'scroll'].forEach(ev => document.addEventListener(ev, () => { clearTimeout(pressTimer); if (ev !== 'touchend') hideTip(); else setTimeout(hideTip, 1400); }, { passive: true }));
+render();
+</script>
+</body>
+</html>

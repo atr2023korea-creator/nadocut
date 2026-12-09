@@ -90,6 +90,7 @@ dialog p{white-space:pre-line;color:var(--muted)}
   </div>
 
   <footer>
+    <nav class="set"><a href="terms.html#pay" data-i18n="foot.terms" data-tip-key="tip.foot.terms"></a><a href="terms.html#refund" data-i18n="foot.refund" data-tip-key="tip.foot.refund"></a></nav>
     <div class="set">
       <label><span data-i18n="set.lang"></span> <select id="s-lang" data-tip-key="tip.lang"><option value="ko">한국어</option><option value="en">English</option></select></label>
       <label><input type="checkbox" id="s-tips" data-tip-key="tip.tipsToggle"> <span data-i18n="set.tips"></span></label>
@@ -139,6 +140,8 @@ const I18N = {
     'err.not_ready': '결제가 아직 준비되지 않았어요. 잠시 뒤 다시 해 주세요.', 'err.bad_google': '구글 로그인을 확인하지 못했어요. 다시 로그인해 주세요.', 'err.other': '알 수 없는 문제가 생겼어요. 잠시 뒤 다시 해 주세요.', 'err.origin': '이 주소에서는 구글 로그인을 쓸 수 없어요. nadocut.com 에서 열어 주세요.', 'err.forbidden': '이 로그인으로는 충전할 수 없어요. 로그아웃한 뒤 다시 로그인해 주세요.',
     'set.lang': '언어', 'tip.lang': '언어\n화면 글자를 한국어 또는 영어로 바꿔요.', 'set.tips': '사용법 말풍선', 'tip.tipsToggle': '사용법 말풍선\n끄면 버튼 설명이 뜨지 않아요. 익숙해졌을 때 꺼 두세요.',
     'tip.home': '나도컷 첫 화면\n웹툰관으로 돌아가요.',
+    'foot.terms': '이용약관', 'tip.foot.terms': '이용약관\n포인트 충전·결제 규정(1년 이용, 양도 불가, 1회 10만 원 이하)을 봐요.',
+    'foot.refund': '환불 규정', 'tip.foot.refund': '환불 규정\n충전 취소와 환불(7일 안, 하나도 쓰지 않은 충전) 규정을 봐요.',
     biz: '상호 {name} · 대표자 {ceo} · 사업자등록번호 {reg} · 통신판매업 {mail} · {addr} · 고객센터 {cs}',
   },
   en: {
@@ -171,6 +174,8 @@ const I18N = {
     'err.not_ready': 'Payments are not ready yet. Please try again shortly.', 'err.bad_google': 'Could not verify your Google sign-in. Please sign in again.', 'err.other': 'Something went wrong. Please try again shortly.', 'err.origin': 'Google sign-in does not work at this address. Please open it on nadocut.com.', 'err.forbidden': 'This sign-in cannot charge points. Sign out and sign in again.',
     'set.lang': 'Language', 'tip.lang': 'Language\nSwitch the interface between Korean and English.', 'set.tips': 'Help tooltips', 'tip.tipsToggle': 'Help tooltips\nWhen off, button descriptions do not appear. Turn off once you are used to it.',
     'tip.home': 'NadoCut home\nBack to the webtoon hall.',
+    'foot.terms': 'Terms of Use', 'tip.foot.terms': 'Terms of Use\nSee the point charging and payment rules (valid 1 year, non-transferable, up to KRW 100,000 per charge).',
+    'foot.refund': 'Refund policy', 'tip.foot.refund': 'Refund policy\nSee the cancellation and refund rules (within 7 days, for a charge with no points used).',
     biz: 'Company {name} · CEO {ceo} · Business reg. no. {reg} · Mail-order reg. {mail} · {addr} · Support {cs}',
   },
 };

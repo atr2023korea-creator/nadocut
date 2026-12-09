@@ -85,7 +85,7 @@ nav a:hover,.maker-link:hover{color:var(--mint)}
 .cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(9px,1.35vw,22px)}
 .card{display:block;width:100%;background:none;color:var(--ink);border:0;padding:0;text-align:left;min-width:0;text-decoration:none}
 .poster{aspect-ratio:4/5;background-color:#243a30;background-size:cover;background-position:center;border-radius:8px;display:flex;align-items:center;justify-content:center;transition:transform .24s ease,border-color .24s;overflow:hidden;border:1px solid #cde4d72d;font-size:34px;font-weight:900;color:var(--muted)}
-.poster{position:relative}.poster.masked{background:repeating-linear-gradient(135deg,#2a3a32 0 10px,#22302a 10px 20px);filter:saturate(.6)}.law19{color:#ff8a80;font-weight:700}.adult-row{display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap}.adult-row input[type=date]{padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:#0f1a15;color:var(--ink)}#adult-yes:disabled{opacity:.5;cursor:not-allowed}.r19{position:absolute;top:6px;right:6px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#d9342b;color:#fff;font-size:12px;font-weight:800}
+.poster{position:relative}
 .card:hover .poster,.card:focus-visible .poster{transform:translateY(-5px);border-color:var(--mint)}
 .card strong{font-size:clamp(13px,1.4vw,18px);display:block;margin-top:11px;line-height:1.3;word-break:keep-all}
 .card small{display:block;color:var(--muted);margin-top:5px;font-size:11px}
@@ -157,7 +157,6 @@ input[type=checkbox]{accent-color:var(--mint);width:18px;height:18px}
         <div class="who" id="acct-who"></div>
         <a href="points.html" data-i18n="acct.me" data-tip-key="tip.acct.me"></a>
         <a href="author.html" id="acct-author" data-i18n="acct.author" data-tip-key="tip.acct.author" hidden></a>
-        <button type="button" id="b-adult" aria-pressed="false" data-tip-key="tip.adult"></button>
         <button type="button" id="b-logout" data-i18n="btn.logout" data-tip-key="tip.logout"></button>
       </div>
     </div>
@@ -212,8 +211,8 @@ input[type=checkbox]{accent-color:var(--mint);width:18px;height:18px}
     <a href="https://nadotool.com" data-i18n="foot.tool" data-tip-key="tip.foot.tool"></a>
     <a href="https://github.com/atr2023korea-creator/nadoboard" data-i18n="foot.code" data-tip-key="tip.foot.code"></a>
     <a href="https://nadotool.com/faq.html#nadocut" data-i18n="foot.help" data-tip-key="tip.foot.help"></a>
-    <a href="https://nadotool.com/terms.html" data-i18n="foot.terms" data-tip-key="tip.foot.terms"></a>
-    <a href="https://nadotool.com/privacy.html" data-i18n="foot.privacy" data-tip-key="tip.foot.privacy"></a>
+    <a href="terms.html" data-i18n="foot.terms" data-tip-key="tip.foot.terms"></a>
+    <a href="privacy.html" data-i18n="foot.privacy" data-tip-key="tip.foot.privacy"></a>
   </nav>
   <span data-i18n="foot.demo"></span>
   <p class="biz" id="biz" hidden></p>
@@ -226,7 +225,6 @@ input[type=checkbox]{accent-color:var(--mint);width:18px;height:18px}
   <div class="set"><label for="s-tips"><span data-i18n="set.tips"></span><small data-i18n="set.tips.sub"></small></label><input type="checkbox" id="s-tips" data-tip-key="tip.tipsToggle"></div>
 </div></dialog>
 <dialog id="login-dlg" aria-labelledby="login-h"><button type="button" class="close" data-i18n="btn.close" data-tip-key="tip.close.login"></button><div class="dialog-body"><h2 id="login-h" data-i18n="login.h"></h2><p data-i18n="login.p"></p><div id="gsi-box"></div></div></dialog>
-<dialog id="adult-dlg" aria-labelledby="adult-h"><button type="button" class="close" data-i18n="btn.close" data-tip-key="tip.close.adult"></button><div class="dialog-body"><h2 id="adult-h"></h2><p id="adult-p"></p><div id="adult-self" hidden><label class="adult-row"><span data-i18n="adult.birth"></span> <input type="date" id="adult-birth" data-tip-key="tip.adult.birth"></label><label class="adult-row"><input type="checkbox" id="adult-consent" data-tip-key="tip.adult.consent"> <span data-i18n="adult.consent"></span></label></div><p><a id="adult-terms" href="https://nadotool.com/terms.html#adult" target="_blank" rel="noopener" data-i18n="adult.terms" data-tip-key="tip.adult.terms"></a></p><div class="actions"><button type="button" class="primary" id="adult-yes"></button><button type="button" id="adult-no" data-i18n="adult.no" data-tip-key="tip.adult.no"></button></div></div></dialog>
 <dialog id="prob-dlg" aria-labelledby="prob-h"><div class="dialog-body"><h2 id="prob-h"></h2><p id="prob-why"></p><button type="button" class="primary" id="prob-close" data-i18n="btn.close" data-tip-key="tip.close.prob"></button></div></dialog>
 <div id="tip" role="tooltip"></div>
 
@@ -288,23 +286,14 @@ const I18N = {
     'tip.foot.tool': '나도보드\n웹툰 편집기 나도보드의 홈페이지로 가요.',
     'tip.foot.code': '소스 코드\nGitHub의 공개 저장소로 가요.',
     'foot.help': '도움말', 'tip.foot.help': '도움말\n나도컷 읽기·포인트·작품 올리기 질문과 답을 나도툴에서 봐요.',
-    'tip.foot.terms': '이용약관\n결제·해지·환불 규칙을 포함한 나도 서비스 약관을 봐요.',
+    'tip.foot.terms': '이용약관\n포인트 충전·환불 규정을 포함한 나도컷 약관을 봐요.',
     'tip.foot.privacy': '개인정보처리방침\n어떤 정보를 받고 어떻게 지키는지 봐요.',
     'tip.close.work': '닫기 (Esc)\n작품 창을 닫고 누른 버튼으로 돌아가요.',
     'tip.close.set': '닫기 (Esc)\n설정 창을 닫아요. 바꾼 것은 바로 저장돼요.',
     'tip.close.prob': '닫기 (Esc)\n알림 창을 닫아요.',
     'login.h': '구글 계정으로 로그인', 'login.p': '아래 구글 버튼을 누르면 구글 로그인 창이 열려요. 포인트와 내 정보가 이 계정에 쌓여요.',
     'tip.close.login': '닫기 (Esc)\n로그인하지 않고 창을 닫아요.',
-    'acct.adult.on': '성인 작품 보기: 켬', 'acct.adult.off': '성인 작품 보기: 끔', 'tip.adult': '성인 작품 보기 (19세)\n켜면 19세 작품의 제목과 그림이 보여요. 처음 켤 때 나이를 확인해요(한국은 휴대폰 본인 인증, 1년마다). 다시 누르면 꺼져요.',
-    'adult.h': '만 18세 이상 확인 (해외)', 'adult.p': '19세 작품은 성인만 볼 수 있어요. 생년월일을 넣고 만 18세 이상임에 동의해 주세요. 확인한 날짜가 이 계정에 남아요. 나이를 속이면 계정이 막힐 수 있어요.', 'adult.yes': '확인하고 켜기', 'adult.no': '취소',
-    'tip.adult.yes': '확인하고 켜기\n생년월일과 동의를 보내고, 만 18세 이상이면 성인 작품 보기를 켜요.', 'tip.adult.no': '취소\n확인하지 않고 창을 닫아요. 19세 작품은 계속 안 보여요.', 'tip.close.adult': '닫기 (Esc)\n확인하지 않고 창을 닫아요.',
-    'adult.h.kr': '만 19세 이상 본인 인증', 'adult.p.kr': '19세 작품은 청소년(만 19세 미만)은 볼 수 없어요. 휴대폰 본인 인증으로 나이를 확인해요. 인증은 1년마다 다시 해요.', 'adult.yes.kr': '휴대폰 본인 인증하기', 'tip.adult.yes.kr': '휴대폰 본인 인증하기\n본인 인증 창이 열려요. 만 19세 이상이면 성인 작품 보기가 켜져요.',
-    'adult.terms': '19세 작품 이용 약관 보기', 'tip.adult.terms': '19세 작품 이용 약관\n나도툴 홈페이지의 약관(19세 작품 부분)을 새 탭에서 열어요.',
-    'card.r19.masked': '19세 작품', 'card.r19.law': '19세 미만 구독 불가 · 청소년 이용불가', 'tip.card.masked': '19세 작품\n19세 미만 구독 불가. 성인 확인 전에는 제목과 그림을 가려요. 누르면 성인 확인을 해요.',
-    'err.adult_underage': '만 19세 미만이라 19세 작품을 볼 수 없어요.', 'err.adult_verify_failed': '본인 인증을 확인하지 못했어요. 다시 해 주세요.', 'err.not_ready': '한국 본인 인증은 준비 중이에요. 조금만 기다려 주세요.',
-    'adult.birth': '생년월일', 'tip.adult.birth': '생년월일\n태어난 날을 넣어요. 만 18세 미만이면 켤 수 없어요.', 'adult.consent': '나는 만 18세 이상이며, 19세 작품 이용 약관에 동의해요', 'tip.adult.consent': '만 18세 이상 동의\n체크해야 [확인하고 켜기]를 누를 수 있어요.',
-    'err.adult_underage.self': '만 18세 미만이라 19세 작품을 볼 수 없어요.', 'err.region_needs_age_check': '이 지역은 연령 확인을 준비하고 있어요. 준비되면 19세 작품을 볼 수 있어요.', 'err.region_blocked': '이 지역에서는 19세 작품을 볼 수 없어요.', 'err.bad_request': '생년월일을 다시 확인해 주세요.',
-    'prob.adult': '성인 작품 보기를 켜지 못했어요', 'err.adult_banned': '이 계정은 19세 작품 정책 위반으로 성인 작품 보기가 막혔어요. 고객센터로 문의해 주세요.', 'err.no_auth': '로그인이 끝났어요. 다시 로그인해 주세요.', 'card.r19': '19세 작품', 'tip.card.r19': '{t} (19세)\n만 18세 이상 확인을 한 계정에만 보이는 작품이에요. 누르면 웹툰관에서 열어요.',
+    'err.no_auth': '로그인이 끝났어요. 다시 로그인해 주세요.',
     'tip.lang': '언어\n화면 글자를 한국어 또는 영어로 바꿔요.',
     'tip.tipsToggle': '사용법 말풍선 켜기·끄기\n익숙해졌으면 꺼도 돼요.',
   },
@@ -362,23 +351,14 @@ const I18N = {
     'tip.foot.tool': 'NadoBoard\nGo to the home page of the NadoBoard editor.',
     'tip.foot.code': 'Source code\nGo to the public GitHub repository.',
     'foot.help': 'Help', 'tip.foot.help': 'Help\nSee questions and answers about reading, points and posting on NadoTool.',
-    'tip.foot.terms': 'Terms of Use\nRead the Nado terms, including payment, cancellation and refunds.',
+    'tip.foot.terms': 'Terms of Use\nRead the NadoCut terms, including point charging and refunds.',
     'tip.foot.privacy': 'Privacy Policy\nSee what information we collect and how we protect it.',
     'tip.close.work': 'Close (Esc)\nClose the series window and return to the button you pressed.',
     'tip.close.set': 'Close (Esc)\nClose settings. Changes are saved right away.',
     'tip.close.prob': 'Close (Esc)\nClose this notice.',
     'login.h': 'Sign in with Google', 'login.p': 'Press the Google button below to open the Google sign-in window. Your points and account info are kept with this account.',
     'tip.close.login': 'Close (Esc)\nClose without signing in.',
-    'acct.adult.on': 'Show adult series: on', 'acct.adult.off': 'Show adult series: off', 'tip.adult': 'Show adult series (19+)\nTurn on to see the titles and pictures of 19+ series. The first time, we check your age (in Korea, mobile identity verification every year). Press again to turn it off.',
-    'adult.h': 'Confirm you are 18 or older', 'adult.p': 'Adult series are for adults only. Enter your date of birth and confirm you are 18 or older. The date is recorded on this account. Lying about your age can get the account blocked.', 'adult.yes': 'Confirm and turn on', 'adult.no': 'Cancel',
-    'tip.adult.yes': 'Confirm and turn on\nSends your date of birth and consent, and turns on adult series if you are 18 or older.', 'tip.adult.no': 'Cancel\nClose without confirming. 19+ series stay hidden.', 'tip.close.adult': 'Close (Esc)\nClose without confirming.',
-    'adult.h.kr': 'Verify you are 19 or over', 'adult.p.kr': 'Minors (under 19) cannot view 19+ series. We check your age with mobile identity verification. You verify again every year.', 'adult.yes.kr': 'Verify with my phone', 'tip.adult.yes.kr': 'Verify with my phone\nOpens the identity verification window. If you are 19 or over, adult series turn on.',
-    'adult.terms': 'View the 19+ series terms', 'tip.adult.terms': '19+ series terms\nOpens the terms (19+ series part) on the NadoTool site in a new tab.',
-    'card.r19.masked': '19+ series', 'card.r19.law': 'Adults only · Not for minors', 'tip.card.masked': '19+ series\nNot for readers under 19. The title and pictures stay hidden until you confirm your age. Press to confirm.',
-    'err.adult_underage': 'You are under 19, so you cannot view 19+ series.', 'err.adult_verify_failed': 'Could not confirm your identity verification. Please try again.', 'err.not_ready': 'Korean identity verification is coming soon. Please wait a little.',
-    'adult.birth': 'Date of birth', 'tip.adult.birth': 'Date of birth\nEnter the day you were born. Under 18 cannot turn this on.', 'adult.consent': 'I am 18 or older and agree to the adult series terms', 'tip.adult.consent': 'I am 18 or older\nTick this to enable [Confirm and turn on].',
-    'err.adult_underage.self': 'You are under 18, so you cannot view adult series.', 'err.region_needs_age_check': 'Age checks for your region are being prepared. You can view adult series once they are ready.', 'err.region_blocked': 'Adult series are not available in your region.', 'err.bad_request': 'Please check your date of birth.',
-    'prob.adult': 'Could not turn on adult series', 'err.adult_banned': 'This account broke the 19+ series policy, so adult series are blocked. Please contact support.', 'err.no_auth': 'Your sign-in has ended. Please sign in again.', 'card.r19': '19+ series', 'tip.card.r19': '{t} (19+)\nShown only to accounts confirmed as 18 or over. Opens it in the webtoon hall.',
+    'err.no_auth': 'Your sign-in has ended. Please sign in again.',
     'tip.lang': 'Language\nSwitch the interface between Korean and English.',
     'tip.tipsToggle': 'Help tooltips on/off\nTurn off once you know your way around.',
   },
@@ -397,7 +377,7 @@ const DEMO = [
   { id: 'moon', image: 'assets/cover-3.jpg', genre: { ko: 'SF', en: 'SF' }, title: { ko: '달의 뒷면에서', en: 'From the Far Side of the Moon' },
     summary: { ko: '옥상에 떨어진 신호를 따라가니 달의 뒷면에서 오래전 잊힌 목소리가 들려온다.', en: 'Following a signal that landed on a rooftop, a long-forgotten voice calls from the far side of the moon.' } },
 ];
-// 관마다 장르 (나도보드 GENRES에서 독자용으로 고름 — 19세 장르는 성인 인증 전에는 없음)
+// 관마다 장르 (나도보드 GENRES에서 독자용으로 고름 — 19세 장르는 일반 나도컷에 없음, 성인관만)
 const HALL_GENRES = [
   ['판타지', 'Fantasy'], ['현대 판타지', 'Modern fantasy'], ['로맨스', 'Romance'], ['로맨스 판타지', 'Romance fantasy'], ['액션', 'Action'], ['무협', 'Martial arts (murim)'],
   ['스릴러', 'Thriller'], ['공포', 'Horror'], ['미스터리·추리', 'Mystery'], ['SF', 'Sci-fi'], ['이세계', 'Isekai'], ['사극·시대극', 'Historical'],
@@ -440,24 +420,19 @@ function applyI18n() {
 
 // ── 작품: 실제 웹툰관 작품(webtoon/works/catalog.js) + 시연용 ──
 let catalog = null;
-// 19세 작품(작품 단위)은 성인 인증 전까지 안 보인다 (adult/운영안.md)
-// 2026-12-06: 로그인 + 만 18세 이상 확인 + [성인 작품 보기] 켬이면 서버 작품의 19세도 (서버가 계정을 다시 확인). 정적 목록의 19세는 늘 뺀다
-const adultOn = () => !!(me.token && me.adultView);
-const forReaders = (c, api) => c && ({ ...c, works: (c.works || []).filter(w => String(w.rating || 'all') !== '19' || (api && (adultOn() || w.masked))) });
+// 19세 작품은 일반 나도컷 어디에도 없다 (2026-12-07 대표님: 성인관은 완전히 분리 — 스토어 앱 심사). 성인관 입구는 홈페이지(nadotool.com)뿐
+const forReaders = c => c && ({ ...c, works: (c.works || []).filter(w => String(w.rating || 'all') !== '19' && !w.masked) });
 window.NADO_CATALOG = c => { catalog = forReaders(c); renderShelf(); };
 if (window.NADO_PRE?.catalog) catalog = forReaders(window.NADO_PRE.catalog);
 // 나도보드에서 올린 작품(나도 서버 /v1/pub/catalog): 정적 목록 뒤에 붙인다. 그림 'assets/<해시>' → 서버 그림 주소
 let apiWorks = [];
 const PUB_API = (() => { try { return localStorage.getItem('nado.pubApi') || NADO_API; } catch { return NADO_API; } })();   // 시험용으로 로컬 서버를 쓸 때만 바꿈 (webtoon/index.html과 같음)
 const apiIds = new Set();
-const pubGet = (p, o = {}) => fetch(PUB_API + p, { ...o, headers: adultOn() ? { authorization: 'Bearer ' + me.token } : {} });
-// 19세 작품 표지는 계정을 실어 받는다(공용 캐시 X): 받은 그림을 그 자리에서 바꿔 끼움
-const img19 = {};
-const authImg = u => img19[u] ||= pubGet(u.slice(PUB_API.length)).then(r => r.ok ? r.blob() : Promise.reject(r.status)).then(b => URL.createObjectURL(b)).catch(e => { delete img19[u]; throw e; });
+const pubGet = (p, o = {}) => fetch(PUB_API + p, o);
 const assetUrl = (id, a) => window.NADO_PRE?.assets?.[id + '/' + a] || (apiIds.has(id) && /^assets\/[0-9a-f]{64}\.\w+$/.test(a) ? PUB_API + '/v1/pub/img/' + a.slice(7) : 'webtoon/works/' + id + '/' + a.split('/').map(encodeURIComponent).join('/'));
 function works() {
   const own = catalog?.works || [], all = [...own, ...apiWorks.filter(w => !own.some(x => x.id === w.id))];
-  const real = all.map(w => w.masked ? { id: w.id, real: true, masked: true, r19: true, hall: w.medium === 'novel' ? 'novel' : w.medium === 'video' ? 'video' : 'webtoon', title: t('card.r19.masked'), gko: '', genre: '', image: '', eps: 0 } : ({ id: w.id, real: true, hall: w.medium === 'novel' ? 'novel' : w.medium === 'video' ? 'video' : 'webtoon', title: w.title, gko: w.genre || '', genre: genreName(w.genre), image: w.cover ? assetUrl(w.id, w.cover) : '', eps: w.episodes.length, done: !!w.done, r19: String(w.rating) === '19' }));
+  const real = all.map(w => ({ id: w.id, real: true, hall: w.medium === 'novel' ? 'novel' : w.medium === 'video' ? 'video' : 'webtoon', title: w.title, gko: w.genre || '', genre: genreName(w.genre), image: w.cover ? assetUrl(w.id, w.cover) : '', eps: w.episodes.length }));
   // 대표작·시연용 표지가 먼저, 실제 웹툰관 작품은 뒤에 (실제 표지가 아직 콘티뿐이라)
   return [...DEMO.map(d => ({ ...d, hall: 'webtoon', gko: d.genre.ko, title: L(d.title), genre: L(d.genre), summary: L(d.summary) })), ...real];
 }
@@ -487,26 +462,17 @@ function renderHall(h, i) {
     el('div', { class: 'shelf-head' }, el('div', {}, el('h2', { id: 'hall-h-' + h.id }, name), el('p', {}, t('hall.' + h.id + '.p'), ' ', open)), list.length ? filters : null), cards);   // 작품이 없는 관은 장르 단추 없이 안내 글만
 }
 function card(w) {   // 장르가 빈 작품은 '· 1화'처럼 점만 남지 않게
-  const poster = el('span', { class: 'poster' + (w.masked ? ' masked' : ''), 'aria-hidden': 'true' }, w.image || w.masked ? '' : w.title.slice(0, 1));
-  if (w.image && w.r19) authImg(w.image).then(o => { poster.style.backgroundImage = `url("${o}")`; }, () => {});
-  else if (w.image) poster.style.backgroundImage = `url("${w.image}")`;
-  if (w.r19) poster.append(el('b', { class: 'r19', role: 'img', 'aria-label': t('card.r19') }, '19'));
-  const sub = w.real ? [...(w.genre ? [w.genre, ' · '] : []), el('b', {}, t(w.done ? 'card.done' : 'card.open', { n: w.eps }))] :[w.genre + ' · ' + (w.id === 'rain' ? t('card.first') : t('card.demo'))];
-  // 확인 전 19세 작품: 제목·그림을 가리고 "19"와 법정 문구만. 누르면 성인 확인 (adult/법·규제.md 1-1)
-  if (w.masked) {
-    const b = el('button', { class: 'card', type: 'button', 'data-masked': w.id, 'data-tip': t('tip.card.masked') }, poster, el('strong', {}, w.title), el('small', { class: 'law19' }, t('card.r19.law')));
-    b.addEventListener('click', () => openAdult());
-    return b;
-  }
-  if (w.r19) sub.push(' · ', el('span', { class: 'law19' }, t('card.r19.law')));
+  const poster = el('span', { class: 'poster', 'aria-hidden': 'true' }, w.image ? '' : w.title.slice(0, 1));
+  if (w.image) poster.style.backgroundImage = `url("${w.image}")`;
+  const sub = w.real ? [...(w.genre ? [w.genre, ' · '] : []), el('b', {}, t('card.open', { n: w.eps }))] :[w.genre + ' · ' + (w.id === 'rain' ? t('card.first') : t('card.demo'))];
   return w.real
-    ? el('a', { class: 'card', href: 'webtoon/#' + w.id, 'data-genre': w.genre, 'data-tip': t(w.r19 ? 'tip.card.r19' : 'tip.card.real', { t: w.title }) }, poster, el('strong', {}, w.title), el('small', {}, sub))
+    ? el('a', { class: 'card', href: 'webtoon/#' + w.id, 'data-genre': w.genre, 'data-tip': t('tip.card.real', { t: w.title }) }, poster, el('strong', {}, w.title), el('small', {}, sub))
     : el('button', { class: 'card', type: 'button', 'data-work': w.id, 'data-genre': w.genre, 'data-tip': t('tip.card.demo', { t: w.title }) }, poster, el('strong', {}, w.title), el('small', {}, sub));
 }
 function loadCatalog() {
   if (!window.NADO_PRE && typeof fetch === 'function' && /^https?:$/.test(location.protocol))
-    // 브라우저 캐시는 로그인 머리를 가리지 않는다: 성인 보기를 켜고 끈 직후 예전 목록(가린 19세)을 받지 않게 늘 서버에 다시 묻는다
-    pubGet('/v1/pub/catalog', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(c => { if (!c) return; const ws = forReaders(c, true)?.works || []; ws.forEach(w => apiIds.add(w.id)); apiWorks = ws; renderShelf(); }).catch(() => {});
+    // 브라우저 캐시가 예전 목록을 주지 않게 늘 서버에 다시 묻는다
+    pubGet('/v1/pub/catalog', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(c => { if (!c) return; const ws = forReaders(c)?.works || []; ws.forEach(w => apiIds.add(w.id)); apiWorks = ws; renderShelf(); }).catch(() => {});
   if (catalog) return renderShelf();
   renderShelf();
   const s = el('script', { src: 'webtoon/works/catalog.js' });
@@ -539,7 +505,7 @@ function renderBiz() { const biz = $('#biz'); biz.hidden = !bizReady(); biz.text
 
 // ── 로그인: 구글 (points.html과 같은 계정 저장 'nadocut-reader', 같은 서버) ──
 const me = (() => { try { return JSON.parse(localStorage.getItem('nadocut-reader')) || {}; } catch { return {}; } })();
-function saveMe() { try { const o = JSON.parse(localStorage.getItem('nadocut-reader')) || {}; localStorage.setItem('nadocut-reader', JSON.stringify({ ...o, token: me.token || '', email: me.email || '', author: !!me.author, adultView: !!me.adultView })); } catch { } }
+function saveMe() { try { const o = JSON.parse(localStorage.getItem('nadocut-reader')) || {}; localStorage.setItem('nadocut-reader', JSON.stringify({ ...o, token: me.token || '', email: me.email || '', author: !!me.author })); } catch { } }
 async function call(p, body) {
   let r;
   try { r = await fetch((me.api || NADO_API) + p, { method: 'POST', headers: { 'content-type': 'application/json', ...(me.token ? { authorization: 'Bearer ' + me.token } : {}) }, body: JSON.stringify(body || {}) }); }
@@ -574,82 +540,16 @@ async function signedIn(r) {
     // 작가 표시: 서버가 알려 주면 (작가 페이지는 게시 세션이 서버 통계·권한과 함께 만든다)
     me.token = String(x.token || ''); me.email = x.user?.email || ''; me.author = !!(x.user?.author || x.user?.roles?.includes?.('author'));
     saveMe(); renderMe();
-    if (wantAdult) { wantAdult = false; openAdult(); }
   } catch (e) { problem(e); }
 }
 loginDlg.addEventListener('close', () => { if (!me.token) $('#b-login').focus(); });
-async function logout() { try { await call('/v1/auth/logout', {}); } catch { } me.token = ''; me.email = ''; me.author = false; me.adultView = false; saveMe(); menu(false); renderMe(); loadCatalog(); }
-// ── 성인 작품 보기 (19세, 2026-12-06) ──
-// 서버 GET /v1/me 의 adultVerify: 'identity' = 한국 본인 인증(포트원 V2, 1년마다), 'self' = 해외 만 18세 이상 자기 확인(POST /v1/me/adult). 정지 계정은 403 adult_banned
-let wantAdult = false, adultMode = 'self', adultIdv = null;
-const adultDlg = $('#adult-dlg');
-async function getMe() {
-  let r; try { r = await fetch((me.api || NADO_API) + '/v1/me', { headers: { authorization: 'Bearer ' + me.token } }); } catch { throw { code: 'network' }; }
-  let j = {}; try { j = await r.json(); } catch { }
-  if (!r.ok) throw { code: j.error || 'other', why: j.why || null };
-  return j;
-}
-// 닫힌 지역: 403 adult_required + why.blockedReason → "이 지역은 연령 확인 준비 중" / "이 지역에서는 볼 수 없음". 해외 미성년은 18세 문구
-function adultFail(e) {
-  if (e?.code === 'no_auth') { me.token = ''; me.email = ''; saveMe(); renderMe(); }
-  if (e?.code === 'adult_required' && e.why?.blockedReason) e = { code: e.why.blockedReason };
-  if (e?.code === 'adult_underage' && adultMode === 'self') e = { code: 'adult_underage.self' };
-  problem(e, 'prob.adult');
-}
-function fillAdult() {
-  const kr = adultMode === 'identity';
-  $('#adult-h').textContent = t(kr ? 'adult.h.kr' : 'adult.h'); $('#adult-p').textContent = t(kr ? 'adult.p.kr' : 'adult.p');
-  $('#adult-yes').textContent = t(kr ? 'adult.yes.kr' : 'adult.yes'); $('#adult-yes').dataset.tip = t(kr ? 'tip.adult.yes.kr' : 'tip.adult.yes');
-  $('#adult-self').hidden = kr;
-  if (!kr) { $('#adult-birth').value = ''; $('#adult-birth').max = new Date().toISOString().slice(0, 10); $('#adult-consent').checked = false; }
-  selfReady();
-}
-// 해외: 생년월일과 동의가 다 있어야 누를 수 있다
-const selfReady = () => { $('#adult-yes').disabled = adultMode === 'self' && !(/^\d{4}-\d{2}-\d{2}$/.test($('#adult-birth').value) && $('#adult-consent').checked); };
-$('#adult-birth').addEventListener('input', () => selfReady());
-$('#adult-consent').addEventListener('change', () => selfReady());
-async function openAdult() {
-  if (!me.token) { wantAdult = true; return login(); }
-  menu(false); hideTip();
-  let j; try { j = await getMe(); } catch (e) { return adultFail(e); }
-  if (j.adult === true) return setAdultView(true);   // 이미 확인한 계정 (1년 안 본인 인증·자기 확인)
-  // 갈래는 화면 언어가 아니라 서버가 정한 나라 기준: identity(한국 본인 인증) · self(해외 생년월일+동의) · thirdparty(제3자 연령 확인 준비 중) · blocked(금지 지역)
-  const why = j.adultBlockedReason || (j.adultVerify === 'blocked' ? 'region_blocked' : j.adultVerify === 'thirdparty' ? 'region_needs_age_check' : '');
-  if (why) return adultFail({ code: why });
-  adultMode = j.adultVerify === 'identity' ? 'identity' : 'self'; adultIdv = j.idv || null;
-  if (adultMode === 'identity' && !(adultIdv && adultIdv.storeId && adultIdv.channelKey)) return adultFail({ code: 'not_ready' });
-  fillAdult(); adultDlg.showModal();
-}
-function setAdultView(on) { me.adultView = on; saveMe(); renderMe(); loadCatalog(); }
-$('#b-adult').addEventListener('click', () => me.adultView ? (menu(false), setAdultView(false)) : openAdult());
-$('#adult-no').addEventListener('click', () => adultDlg.close());
-let portoneLoad = null;
-const loadPortone = () => window.PortOne ? Promise.resolve() : portoneLoad || (portoneLoad = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdn.portone.io/v2/browser-sdk.js'; sc.async = true; sc.onload = res; sc.onerror = () => { portoneLoad = null; rej({ code: 'network' }); }; document.head.append(sc); }));
-async function finishVerify(id) {
-  const j = await call('/v1/me/adult-verify', { identityVerificationId: id });
-  if (j.adult !== true) throw { code: 'adult_verify_failed' };
-  setAdultView(true);
-}
-$('#adult-yes').addEventListener('click', async () => {
-  adultDlg.close();
-  try {
-    if (adultMode !== 'identity') { const j = await call('/v1/me/adult', { birthDate: $('#adult-birth').value, consent: true }); if (j.adult !== true) throw { code: 'adult_banned' }; return setAdultView(true); }
-    await loadPortone();
-    const id = 'nadocut-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
-    // 휴대폰에서는 인증 창이 페이지를 옮겼다가 redirectUrl로 돌아온다 (?adult=verify&identityVerificationId=…)
-    const r = await window.PortOne.requestIdentityVerification({ storeId: adultIdv.storeId, channelKey: adultIdv.channelKey, identityVerificationId: id, redirectUrl: location.origin + location.pathname + '?adult=verify' });
-    if (r && r.code) { if (/cancel/i.test(String(r.code) + ' ' + String(r.message || ''))) return; throw { code: 'adult_verify_failed' }; }
-    await finishVerify(id);
-  } catch (e) { adultFail(e); }
-});
-adultDlg.addEventListener('close', () => { if (me.token && !$('#acct-wrap').hidden) $('#b-acct').focus(); });
+async function logout() { try { await call('/v1/auth/logout', {}); } catch { } me.token = ''; me.email = ''; me.author = false; saveMe(); menu(false); renderMe(); loadCatalog(); }
 function renderMe() {
   const on = !!(me.token && me.email);
   $('#b-login').hidden = on; $('#acct-wrap').hidden = !on;
   $('#acct-mail').textContent = me.email || ''; $('#acct-who').textContent = on ? t('acct.who', { email: me.email }) : '';
   $('#b-acct').setAttribute('aria-label', me.email || t('btn.login'));
   $('#acct-author').hidden = !me.author; // 일반 독자에게는 작가 페이지 링크가 없다
-  $('#b-adult').textContent = t(me.adultView ? 'acct.adult.on' : 'acct.adult.off'); $('#b-adult').setAttribute('aria-pressed', String(!!me.adultView));
 }
 const menu = open => { $('#acct-menu').hidden = !open; $('#b-acct').setAttribute('aria-expanded', String(open)); if (open) hideTip(); };
 $('#b-login').addEventListener('click', login);
@@ -706,18 +606,6 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigat
 applyI18n();
 renderBiz();
 loadCatalog();
-// 웹툰관에서 19세 작품 안내의 [나도컷에서 확인하기]로 왔을 때 (?adult=1)
-// 이 기기에 '켬'이 남아 있어도 서버가 막았으면(1년 재인증·로그인 만료) 다시 확인해야 하므로 늘 서버에 묻는다
-if (/[?&]adult=1\b/.test(location.search)) openAdult();
-// 휴대폰 본인 인증에서 돌아왔을 때: 주소의 인증 번호로 서버 확인, 주소는 깨끗이
-{
-  const q = new URLSearchParams(location.search), vid = q.get('identityVerificationId');
-  if (q.get('adult') === 'verify' && vid) {
-    try { history.replaceState(null, '', location.pathname + location.hash); } catch { }
-    if (q.get('code')) { if (!/cancel/i.test(q.get('code') + ' ' + (q.get('message') || ''))) adultFail({ code: 'adult_verify_failed' }); }
-    else if (me.token) finishVerify(vid).catch(adultFail);
-  }
-}
 </script>
 </body>
 </html>

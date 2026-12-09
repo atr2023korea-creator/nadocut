@@ -206,6 +206,9 @@ body.ntext-on[data-paper=black]{--paper-bg:#000;--paper-fg:#c9cdcb}
 body.ntext-on .end{color:var(--paper-fg)}
 body.tts-on #b-tts{color:var(--accent);font-weight:800}
 #dlg-text .set select{min-width:120px}
+/* 꼬리말 사업자 정보 (전자상거래법 표기, 나도컷 biz.js가 채움. 자리표시면 숨김). 읽는 화면에서는 숨긴다 */
+footer.biz-foot .biz{margin:32px 0 0;padding:14px 0 24px;border-top:1px solid var(--line);font-size:12px;line-height:1.6;color:var(--sub)}
+body.reading footer.biz-foot{display:none}
 </style>
 </head>
 <body>
@@ -216,6 +219,8 @@ body.tts-on #b-tts{color:var(--accent);font-weight:800}
   <button class="ib" id="b-settings" data-tip-key="tip.settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
 </div></header>
 <main id="app"></main>
+<footer class="biz-foot"><div class="wrap"><p class="biz" data-biz hidden></p></div></footer>
+<script src="../biz.js"></script>
 <div id="tip" role="tooltip"></div>
 <div class="toast" id="toast" role="status"></div>
 <dialog id="dlg-settings">
@@ -265,7 +270,7 @@ const I18N = {
     'tip.up': '나도컷 첫 화면\n웹툰·영상 플랫폼 나도컷의 첫 화면으로 가요.',
     'home.continue': '이어 보기', 'home.works': '작품', 'home.empty': '아직 올라온 작품이 없어요.', 'home.loadFail': '작품 목록을 불러오지 못했어요.',
     'work.eps': '{n}화', 'work.first': '첫 화 보기', 'work.resume': '{n}화 이어 보기', 'work.by': '글·그림 {a}',
-    'work.list': '회차 {n}개', 'work.sortNew': '최신 화부터', 'work.sortOld': '1화부터', 'work.notFound': '작품을 찾을 수 없어요.', 'gate19.h': '19세 작품이에요', 'gate19.p': '청소년은 볼 수 없어요. 나도컷에서 로그인하고 나이 확인(한국은 휴대폰 본인 인증)을 하면 볼 수 있어요.', 'gate19.go': '나도컷에서 확인하기', 'tip.gate19': '나도컷에서 확인하기\n나도컷 첫 화면으로 가서 로그인하고 나이를 확인해요(한국은 휴대폰 본인 인증). 확인하면 계정 메뉴의 [성인 작품 보기]가 켜져요.', 'card.r19': '19세 작품', 'law19': '19세 미만 구독 불가 · 청소년 이용불가', 'tip.masked': '19세 작품\n19세 미만 구독 불가. 성인 확인 전에는 제목과 그림을 가려요. 누르면 확인 안내로 가요.',
+    'work.list': '회차 {n}개', 'work.sortNew': '최신 화부터', 'work.sortOld': '1화부터', 'work.notFound': '작품을 찾을 수 없어요.', 'gate19.h': '19세 작품이에요', 'gate19.p': '청소년은 볼 수 없어요. 성인관 첫 화면에서 로그인하고 나이 확인(한국은 휴대폰 본인 인증)을 하면 볼 수 있어요.', 'gate19.go': '성인 확인하기', 'tip.gate19': '성인 확인하기\n성인관 첫 화면으로 가서 로그인하고 나이를 확인해요(한국은 휴대폰 본인 인증, 1년마다).', 'card.r19': '19세 작품', 'law19': '19세 미만 구독 불가 · 청소년 이용불가', 'hall.app': '나도컷 성인관', 'hall.up': '성인관', 'hall.tip.up': '성인관 첫 화면\n성인관의 웹툰관·영상관 목록으로 가요.',
     'ep.label': '{n}화', 'ep.noImage': '그림 준비 중 · 장면', 'ep.end': '{n}화 끝', 'ep.endSub': '다음 화도 이어서 보세요.', 'ep.last': '마지막 화예요. 다음 화를 기다려 주세요.',
     'ep.loadFail': '이 화를 불러오지 못했어요.',
     'btn.back': '←', 'btn.prev': '이전 화', 'btn.next': '다음 화', 'btn.list': '목록', 'btn.close': '닫기', 'btn.top': '맨 위로',
@@ -340,7 +345,7 @@ const I18N = {
     'tip.up': 'NadoCut home\nGo to the front page of NadoCut, the webtoon and video platform.',
     'home.continue': 'Continue', 'home.works': 'Series', 'home.empty': 'No series yet.', 'home.loadFail': 'Could not load the series list.',
     'work.eps': '{n} ep.', 'work.first': 'Read Ep. 1', 'work.resume': 'Continue Ep. {n}', 'work.by': 'By {a}',
-    'work.list': '{n} episodes', 'work.sortNew': 'Newest first', 'work.sortOld': 'From Ep. 1', 'work.notFound': 'Series not found.', 'gate19.h': 'This series is 19+', 'gate19.p': 'Minors cannot view it. Sign in on NadoCut and confirm your age (in Korea, mobile identity verification) to view it.', 'gate19.go': 'Confirm on NadoCut', 'tip.gate19': 'Confirm on NadoCut\nGo to the NadoCut home page, sign in and confirm your age (in Korea, mobile identity verification). Once confirmed, [Show adult series] in the account menu turns on.', 'card.r19': '19+ series', 'law19': 'Adults only · Not for minors', 'tip.masked': '19+ series\nNot for readers under 19. The title and pictures stay hidden until you confirm your age. Press to see how to confirm.',
+    'work.list': '{n} episodes', 'work.sortNew': 'Newest first', 'work.sortOld': 'From Ep. 1', 'work.notFound': 'Series not found.', 'gate19.h': 'This series is 19+', 'gate19.p': 'Minors cannot view it. Sign in on the Adult Hall front page and confirm your age (in Korea, mobile identity verification) to view it.', 'gate19.go': 'Confirm age', 'tip.gate19': 'Confirm age\nGo to the Adult Hall front page, sign in and confirm your age (in Korea, mobile identity verification, once a year).', 'card.r19': '19+ series', 'law19': 'Adults only · Not for minors', 'hall.app': 'NadoCut Adult Hall', 'hall.up': 'Adult Hall', 'hall.tip.up': 'Adult Hall front page\nGo to the Adult Hall webtoon and video lists.',
     'ep.label': 'Ep. {n}', 'ep.noImage': 'Art coming · Scene', 'ep.end': 'End of Ep. {n}', 'ep.endSub': 'Keep reading the next episode.', 'ep.last': 'This is the latest episode. Stay tuned.',
     'ep.loadFail': 'Could not load this episode.',
     'btn.back': '←', 'btn.prev': 'Previous', 'btn.next': 'Next', 'btn.list': 'List', 'btn.close': 'Close', 'btn.top': 'Top',
@@ -411,9 +416,14 @@ const I18N = {
     'tip.txt.rate': 'Read-aloud speed\nHow fast the Listen voice reads.', 'tip.txt.reset': 'Reset\nPut all reading settings back to default.',
   },
 };
+// 성인관 (2026-12-07 대표님 "성인관은 완전히 분리"): 같은 앱을 성인관 읽기 화면으로 묶을 때 nadocut/build.js가 window.NADO_HALL='adult'를 넣는다.
+// 성인관: 서버의 19세 작품만(?hall=adult, 성인 확인 계정만), 웹툰·영상만, 저장도 따로. 일반판(이 파일 그대로): 19세 작품은 어디에도 없고 성인관으로 가는 길도 없다
+const HALL = window.NADO_HALL === 'adult' ? 'adult' : '';
+const HALLQ = HALL ? '?hall=adult' : '';
+if (HALL) for (const [lang, o] of Object.entries(I18N)) Object.assign(o, { 'app.name': o['hall.app'], 'btn.up': o['hall.up'], 'tip.up': o['hall.tip.up'] });
 
-// ── 저장 (이 기기에만) ──
-const STORE_KEY = 'nadowebtoon';
+// ── 저장 (이 기기에만, 성인관은 따로) ──
+const STORE_KEY = HALL ? 'nadocut-adult' : 'nadowebtoon';
 const store = (() => { try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch { return {}; } })();
 store.set = store.set || { lang: 'ko', theme: 'dusk', tips: true, speed: 3 };
 if (!['dusk', 'light', 'dark'].includes(store.set.theme)) store.set.theme = 'dusk';
@@ -424,7 +434,7 @@ store.read = store.read || {};   // 작품 id → [읽은 화]
 store.fav = store.fav || [];     // 관심 웹툰 id
 store.npos = store.npos || {};   // 소설 '작품/화' → 마지막으로 보던 문단 번호 (글자 크기를 바꿔도 같은 곳)
 store.set.text = { size: 3, line: 2, pad: 2, paper: 'app', font: 'sans', rate: 1, ...(store.set.text || {}) };
-const KINDS = ['webtoon', 'novel', 'video'];   // 나도컷 종류: 웹툰·웹소설·영상
+const KINDS = HALL ? ['webtoon', 'video'] : ['webtoon', 'novel', 'video'];   // 나도컷 종류: 웹툰·웹소설·영상 (성인관은 웹툰관·영상관만)
 if (!KINDS.includes(store.set.kind)) store.set.kind = 'webtoon';
 function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify({ set: store.set, last: store.last, read: store.read, fav: store.fav, npos: store.npos })); } catch {} }
 
@@ -448,6 +458,7 @@ function applyI18n(root = document) {
   document.documentElement.lang = S.lang;
   root.querySelectorAll('[data-i18n]').forEach(e => { e.textContent = t(e.dataset.i18n); });
   root.querySelectorAll('[data-tip-key]').forEach(e => { e.dataset.tip = t(e.dataset.tipKey); });
+  if (typeof fillBiz === 'function') fillBiz(S.lang); // 꼬리말 사업자 정보 (나도컷 묶음의 ../biz.js = nadocut/biz.js)
 }
 function applyTheme() {
   document.documentElement.dataset.theme = S.theme;
@@ -462,13 +473,13 @@ const BASE = 'works/';
 let catalog = null;
 const epCache = {};
 const waiting = {};
-// 19세 작품(rating '19', 작품 단위): 나도컷 첫 화면에서 로그인 + 만 18세 이상 확인 + [성인 작품 보기]를 켠 독자에게만 (adult/운영안.md, 2026-12-06)
-// 계정은 나도컷 첫 화면과 같은 저장 'nadocut-reader'. 19세 작품은 서버 작품만(정적 목록의 19세는 늘 뺀다), 서버가 계정을 다시 확인한다
+// 19세 작품(rating '19', 작품 단위): 성인관 읽기 화면에서 로그인 + 성인 확인(한국은 휴대폰 본인 인증)을 마친 독자에게만 (2026-12-07 성인관 분리)
+// 계정은 나도컷과 같은 저장 'nadocut-reader'(성인관 첫 화면이 확인하면 adult를 남김). 서버가 계정을 다시 확인한다
 const reader = (() => { try { return JSON.parse(localStorage.getItem('nadocut-reader')) || {}; } catch { return {}; } })();
-const adultOn = () => !!(reader.token && reader.adultView);
+const adultOn = () => !!(HALL && reader.token && reader.adult);
 const authH = () => adultOn() ? { authorization: 'Bearer ' + reader.token } : {};
-// 서버가 확인 안 한 독자에게 주는 19세 자리(masked: 제목·표지 없음)는 가린 칸으로 보여 주고, 누르면 인증 안내 (adult/법·규제.md 1-1)
-const forReaders = (c, api) => ({ ...c, works: (c.works || []).filter(w => String(w.rating || 'all') !== '19' || (api && (adultOn() || w.masked))).map(w => w.masked ? { ...w, title: t('card.r19'), author: t('law19'), episodes: [] } : w) });
+// 일반판: 19세 작품은 늘 뺀다(정적 목록·서버 모두). 성인관: 서버의 19세 웹툰·영상만
+const forReaders = (c, api) => ({ ...c, works: (c.works || []).filter(w => !w.masked && (HALL ? api && String(w.rating) === '19' && w.medium !== 'novel' : String(w.rating || 'all') !== '19')) });
 // 19세 작품의 그림은 계정을 실어 받아야 해서(공용 캐시 X) 주소 대신 표시만 두고, 화면에 붙으면 받아서 바꾼다
 const A19 = 'about:blank#nado19=', a19got = {};
 function fill19(root) {
@@ -502,10 +513,11 @@ const apiIds = new Set();
 let apiCatP = null, merged = false;
 // 브라우저 캐시는 로그인 머리를 가리지 않는다: 성인 보기를 켠 직후 예전 목록(가린 19세)을 받지 않게 늘 서버에 다시 묻는다
 const fetchApiCatalog = () => (PRE || typeof fetch !== 'function' || !/^https?:$/.test(location.protocol)) ? Promise.resolve(null)
-  : fetch(API + '/v1/pub/catalog', { headers: authH(), cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
+  : fetch(API + '/v1/pub/catalog' + HALLQ, { headers: authH(), cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
 async function getCatalog() {
   if (catalog && merged) return;
-  const [st, sv] = await Promise.allSettled([loadScript(BASE + 'catalog.js', 'catalog', () => catalog), apiCatP ||= fetchApiCatalog()]);
+  // 성인관은 정적 목록(견본 작품, 19세 없음)을 싣지 않는다
+  const [st, sv] = await Promise.allSettled([HALL ? Promise.resolve(catalog ||= { v: 1, works: [] }) : loadScript(BASE + 'catalog.js', 'catalog', () => catalog), apiCatP ||= fetchApiCatalog()]);
   const api = sv.status === 'fulfilled' && sv.value ? forReaders(sv.value, true).works || [] : [];
   if (!catalog && !api.length) throw st.reason || new Error('catalog');
   if (!catalog) catalog = { v: 1, works: [] };
@@ -517,15 +529,15 @@ async function getCatalog() {
 async function getEp(id, n) {
   if (apiIds.has(id)) {
     const k = id + '/' + n;
-    if (epCache[k] == null) { const r = await fetch(`${API}/v1/pub/works/${encodeURIComponent(id)}/${n}`, { headers: authH() }); if (!r.ok) throw new Error(String(r.status)); epCache[k] = await r.text(); }
+    if (epCache[k] == null) { const r = await fetch(`${API}/v1/pub/works/${encodeURIComponent(id)}/${n}${HALLQ}`, { headers: authH() }); if (!r.ok) throw new Error(String(r.status)); epCache[k] = await r.text(); }
     return epCache[k];
   }
   return loadScript(`${BASE}${id}/${n}.js`, id + '/' + n, () => epCache[id + '/' + n] != null).then(() => epCache[id + '/' + n]);
 }
 // 서버 작품의 그림 'assets/<해시>.webp' → 서버 그림 주소
-const assetUrl = (id, a) => PRE?.assets[id + '/' + a] || (apiIds.has(id) && /^assets\/[0-9a-f]{64}\.\w+$/.test(a) ? (is19(id) ? A19 : '') + API + '/v1/pub/img/' + a.slice(7) : BASE + id + '/' + a.split('/').map(encodeURIComponent).join('/'));
+const assetUrl = (id, a) => PRE?.assets[id + '/' + a] || (apiIds.has(id) && /^assets\/[0-9a-f]{64}\.\w+$/.test(a) ? (HALL || is19(id) ? A19 : '') + API + '/v1/pub/img/' + a.slice(7) : BASE + id + '/' + a.split('/').map(encodeURIComponent).join('/'));
 const is19 = id => String(catalog?.works.find(w => w.id === id)?.rating || '') === '19';
-let gate19 = '';   // 공유 링크로 들어온 19세 작품인데 확인 안 한 독자 (서버 403 adult_required)
+let gate19 = '';   // 성인관: 확인 안 한 독자 (서버 403 adult_required) → 성인관 첫 화면에서 확인하도록
 
 // ── 나도콘티(.ndc) 읽기: 읽는 화면에 필요한 칸만 (콘티·장면·대사·결과), 모르는 칸은 무시 ──
 const FIELD = { '콘티': 'conti', 'conti': 'conti', 'storyboard': 'conti', '장면': 'scene', 'scene': 'scene', '대사': 'lines', 'dialogue': 'lines', '결과': 'result', 'results': 'result', 'result': 'result' };
@@ -612,7 +624,7 @@ async function route() {
       apiCatP = null; merged = false; await getCatalog();
       // 방금 올린 작품은 목록(서버 캐시 60초)에 아직 없을 수 있다 → 작품 하나를 바로 물어 넣는다
       if (!findWork(id) && /^[\w-]{1,64}$/.test(id) && !PRE && typeof fetch === 'function' && /^https?:$/.test(location.protocol)) {
-        const one = await fetch(`${API}/v1/pub/works/${encodeURIComponent(id)}`, { cache: 'no-cache', headers: authH() }).then(async r => r.ok ? r.json() : (r.status === 403 && (await r.json().catch(() => ({}))).error === 'adult_required' && (gate19 = id), null)).catch(() => null);
+        const one = await fetch(`${API}/v1/pub/works/${encodeURIComponent(id)}${HALLQ}`, { cache: 'no-cache', headers: authH() }).then(async r => r.ok ? r.json() : (r.status === 403 && (await r.json().catch(() => ({}))).error === 'adult_required' && (gate19 = id), null)).catch(() => null);
         const ok = one && one.id === id && forReaders({ works: [one] }, true).works[0];
         if (ok) { apiIds.add(id); catalog.works.push(ok); }
       }
@@ -622,14 +634,13 @@ async function route() {
     return;
   }
   if (KINDS.includes(id)) { S.kind = id; save(); return renderHome(); }
-  if (id && ((gate19 === id && !findWork(id)) || findWork(id)?.masked)) return renderGate19();
+  if (HALL && (!adultOn() || (id && gate19 === id && !findWork(id)))) return renderGate19();
   if (id && n) return renderReader(id, +n);
   if (id) return renderWork(id);
   renderHome();
 }
 const findWork = id => catalog.works.find(w => w.id === id);
 function coverEl(w, cls = 'cover') {
-  if (w.masked) return el('div', { class: cls + ' masked' }, el('b', { class: 'r19', role: 'img', 'aria-label': t('card.r19') }, '19'));
   return el('div', { class: cls }, w.cover ? el('img', { src: assetUrl(w.id, w.cover), alt: '', loading: 'lazy' }) : el('span', { class: 'ph' }, w.title.slice(0, 1)),
     String(w.rating) === '19' ? el('b', { class: 'r19', role: 'img', 'aria-label': t('card.r19') }, '19') : null);
 }
@@ -656,7 +667,6 @@ const unread = w => { const r = new Set(store.read[w.id] || []); return w.episod
 function workCard(w) {
   const badge = w.done ? el('span', { class: 'badge done' }, t('badge.done'))
     : (store.read[w.id]?.length && unread(w)) ? el('span', { class: 'badge up' }, t('badge.new', { n: unread(w) })) : null;
-  if (w.masked) return el('a', { class: 'wcard', href: H.work(w.id), 'data-tip': t('tip.masked') }, el('div', { class: 'cwrap' }, coverEl(w)), el('div', { class: 'meta' }, el('b', {}, w.title), el('small', { class: 'law19' }, t('law19'))));
   return el('a', { class: 'wcard', href: H.work(w.id), 'data-tip': t('tip.work', { t: w.title }) },
     el('div', { class: 'cwrap' }, coverEl(w), badge),
     el('div', { class: 'meta' }, el('b', {}, w.title), el('small', {}, w.author || '')));
@@ -711,11 +721,11 @@ function renderHome() {
   app.replaceChildren(wrap);
 }
 
-// 19세 작품 안내: 제목·그림 없이, 나도컷 첫 화면에서 로그인·만 18세 이상 확인하도록
+// 성인관 안내 (성인관에서만): 제목·그림 없이, 성인관 첫 화면에서 로그인·성인 확인하도록. 일반판에는 이 화면도 성인관 주소도 없다
 function renderGate19() {
   document.title = `${t('gate19.h')} · ${t('app.name')}`;
   app.replaceChildren(el('div', { class: 'wrap empty gate19' }, el('b', { class: 'r19' }, '19'), el('h2', {}, t('gate19.h')), el('p', { class: 'law19' }, t('law19')), el('p', {}, t('gate19.p')),
-    el('a', { class: 'btn', href: '../?adult=1', 'data-tip': t('tip.gate19') }, t('gate19.go'))));
+    el('a', { class: 'btn', href: '../', 'data-tip': t('tip.gate19') }, t('gate19.go'))));
 }
 function renderWork(id) {
   const w = findWork(id);
@@ -1036,7 +1046,7 @@ $('#b-rep-send').addEventListener('click', async () => {
   $('#b-rep-send').disabled = true;
   let r = null;
   try {
-    r = await fetch(`${API}/v1/pub/works/${encodeURIComponent(repAt.id)}/${repAt.n}/report`, { method: 'POST',
+    r = await fetch(`${API}/v1/pub/works/${encodeURIComponent(repAt.id)}/${repAt.n}/report${HALLQ}`, { method: 'POST',
       headers: { 'content-type': 'application/json', ...(reader.token ? { authorization: 'Bearer ' + reader.token } : {}) }, body: JSON.stringify({ reason, text: $('#rep-text').value }) });
   } catch { }
   $('#b-rep-send').disabled = false;
@@ -1051,7 +1061,7 @@ $('#b-rep-send').addEventListener('click', async () => {
 let installEvt = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('#b-install').hidden = false; });
 $('#b-install').addEventListener('click', async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; $('#b-install').hidden = true; });
-if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register(HALL ? '../sw.js' : 'sw.js', HALL ? { scope: '../' } : undefined).catch(() => {});   // 성인관은 성인관 서비스 워커(그림·글을 저장하지 않음)
 
 applyTheme();
 applyI18n();
