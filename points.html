@@ -265,10 +265,11 @@ const BACK_KEYS = ['pay_order', 'paymentId', 'code', 'message', 'pgCode', 'pgMes
 function backUrl(orderId) { const u = new URL(location.href); BACK_KEYS.forEach(k => u.searchParams.delete(k)); u.searchParams.set('pay_order', orderId); return u.href; }
 // 한 번 결제는 결제창에서 이미 돈이 나갔다 → 그 뒤 확인에서 로그인이 끝났다고 하면 '다시 결제하지 마세요'를 붙인다 (두 번 결제 막기)
 // 확인 결과를 모르는 오류(연결 끊김·서버 오류)도 같다 → 이 탭에 맡겨 두고 새로 고침·다시 로그인하면 이어서 확인 (2026-12-04)
+const UNSURE = ['network', 'server', 'other', 'rate_limited', 'maintenance']; // 요청이 잦음·점검 중으로 확인이 막힌 것도 돈은 이미 나갔다 (예전엔 '다시 하라'고만 나와 두 번 충전할 수 있었음, 12-11 점검)
 const afterPaid = async (fn, id) => {
   let e; try { return await fn(); } catch (x) { e = x; }
-  if (['network', 'server', 'other'].includes(e?.code)) { await new Promise(r => setTimeout(r, 1500)); try { return await fn(); } catch (x) { e = x; } } // 잠깐 끊긴 것이면 한 번 더 (같은 주문 확인은 두 번 와도 한 번만 결제)
-  const unsure = ['network', 'server', 'other'].includes(e?.code);
+  if (UNSURE.includes(e?.code)) { await new Promise(r => setTimeout(r, 1500)); try { return await fn(); } catch (x) { e = x; } } // 잠깐 끊긴 것이면 한 번 더 (같은 주문 확인은 두 번 와도 한 번만 결제)
+  const unsure = UNSURE.includes(e?.code);
   if (!unsure && e?.code !== 'no_auth') throw e;
   try { sessionStorage.setItem('nadocut-pay-pending', JSON.stringify({ id, r: {}, who: me.email })); } catch { }
   throw unsure ? { code: 'paid_unsure' } : { ...e, why: t('paidMaybe') };
@@ -338,7 +339,7 @@ function render() {
   const on = !!me.token;
   $('#who').textContent = on ? t('who', { email: me.email || '-' }) : t('whoNone');
   $('#login-btns').hidden = on; $('#dev-login').hidden = on || !isDev(); $('#out-row').hidden = !on; $('#signed').hidden = !on || !st;
-  if (!on || !st) return;
+  if (!on || !st) { $('#closed-note').hidden = $('#test-note').hidden = true; return; }   // 로그아웃하면 앞 계정의 안내 글도 치운다
   // 실결제 심사 전: 관리자 말고는 충전을 닫는다 (서버도 막음, pay_closed)
   const closed = !!st.closed;
   $('#closed-note').hidden = !closed;

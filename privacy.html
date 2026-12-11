@@ -136,6 +136,7 @@ const I18N = {
     'tip.toc.outsource': '맡기는 곳\n서버·결제·본인 인증을 맡긴 곳과 나라를 봐요.', 'tip.toc.keep': '보관 기간\n계정·결제·성인 확인·신고 기록을 얼마나 두는지 봐요.',
     'foot.home': '나도컷 첫 화면', 'foot.terms': '이용약관', 'foot.points': '포인트 충전',
     'tip.home': '나도컷 첫 화면\n웹툰관으로 돌아가요.', 'tip.foot.terms': '이용약관\n나도컷 이용약관·환불 규정을 봐요.', 'tip.foot.points': '포인트 충전\n포인트를 충전하고 충전 기록·환불 요청을 봐요.',
+    'tip.link': '누르면 이 자리로 가요.', 'tip.link.mail': '메일 프로그램을 열어 이 주소로 보내요.',
     'set.lang': '언어', 'tip.lang': '언어\n화면 글자를 한국어 또는 영어로 바꿔요.', 'set.tips': '사용법 말풍선', 'tip.tipsToggle': '사용법 말풍선\n끄면 버튼 설명이 뜨지 않아요. 익숙해졌을 때 꺼 두세요.',
   },
   en: {
@@ -145,6 +146,7 @@ const I18N = {
     'tip.toc.outsource': 'Processors\nWho runs our servers, payments and identity verification, and in which country.', 'tip.toc.keep': 'Retention\nHow long we keep account, payment, verification and report records.',
     'foot.home': 'NadoCut home', 'foot.terms': 'Terms of Use', 'foot.points': 'Charge points',
     'tip.home': 'NadoCut home\nBack to the webtoon hall.', 'tip.foot.terms': 'Terms of Use\nSee the NadoCut terms of use and refund policy.', 'tip.foot.points': 'Charge points\nCharge points and see your charge history and refund requests.',
+    'tip.link': 'Click to go there.', 'tip.link.mail': 'Opens your mail app to write to this address.',
     'set.lang': 'Language', 'tip.lang': 'Language\nSwitch the interface between Korean and English.', 'set.tips': 'Help tooltips', 'tip.tipsToggle': 'Help tooltips\nWhen off, button descriptions do not appear. Turn off once you are used to it.',
   },
 };
@@ -159,6 +161,7 @@ function render() {
   document.documentElement.lang = S.lang; document.title = t('title');
   document.querySelectorAll('[data-i18n]').forEach(e => { e.textContent = t(e.dataset.i18n); });
   document.querySelectorAll('[data-tip-key]').forEach(e => { e.dataset.tip = t(e.dataset.tipKey); });
+  document.querySelectorAll('.legal a').forEach(a => { a.dataset.tip = a.textContent.trim() + '\n' + t(a.href.startsWith('mailto:') ? 'tip.link.mail' : 'tip.link'); });   // 본문 링크에도 말풍선 (철칙 1)
   $('#ko-only').hidden = S.lang === 'ko';
   $('#s-lang').value = S.lang; $('#s-tips').checked = S.tips !== false;
   fillBiz(S.lang);

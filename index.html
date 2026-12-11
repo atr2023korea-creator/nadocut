@@ -133,7 +133,23 @@ dialog::backdrop{background:#020704d9}
 select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
 input[type=checkbox]{accent-color:var(--mint);width:18px;height:18px}
 /* 말풍선 (철칙 1) */
-#gsi-box{min-height:44px;display:flex;justify-content:center}
+/* 로그인 창 (12-11 다시 꾸밈): 로고 → 제목 → 얻는 것 한 줄 → 구글 버튼(어두운 판) → 약관 링크 */
+#login-dlg{width:min(400px,calc(100% - 26px));border-color:#3c5747;border-radius:16px;background:linear-gradient(180deg,#13241c 0,var(--card) 150px);box-shadow:0 24px 60px #000c;overflow:visible}
+#login-dlg .close{position:absolute;top:10px;right:10px;margin:0;width:36px;height:36px;padding:0;border-radius:50%;background:none;color:var(--muted);display:flex;align-items:center;justify-content:center}
+#login-dlg .close:focus-visible{outline-offset:1px}
+#login-dlg .close:hover{background:#22362c;color:var(--mint)}
+#login-dlg .close svg{width:18px;height:18px}
+.login-body{padding:34px 28px 22px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.login-logo{display:flex;align-items:center;gap:9px;font-size:22px;font-weight:950;letter-spacing:-.05em;color:var(--ink)}
+.login-logo img{width:40px;height:40px;border-radius:10px}
+#login-dlg h2{font-size:21px;margin:20px 0 8px;letter-spacing:-.03em}
+#login-dlg .login-p{font-size:14px;line-height:1.6;color:var(--muted);margin:0 0 22px;max-width:330px}
+#login-dlg .login-p b{color:var(--mint);font-weight:700}
+#gsi-box{min-height:44px;width:100%;display:flex;justify-content:center}
+.login-legal{margin:22px 0 0;padding-top:14px;border-top:1px solid var(--line);width:100%;font-size:12px;color:var(--muted);display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.login-legal a{color:var(--muted);text-underline-offset:3px}
+.login-legal a:hover{color:var(--mint)}
+@media(max-width:420px){.login-body{padding:30px 18px 18px}#login-dlg h2{font-size:19px}}
 #tip{position:fixed;z-index:100;max-width:min(300px,90vw);background:var(--tip-bg);color:var(--tip-fg);font-size:13px;line-height:1.55;padding:9px 12px;border-radius:8px;box-shadow:0 6px 20px #0008;pointer-events:none;opacity:0;transition:opacity .12s;white-space:pre-line}
 #tip.show{opacity:1}
 #tip b{display:block;font-size:13.5px;margin-bottom:2px;color:var(--tip-head)}
@@ -224,10 +240,16 @@ input[type=checkbox]{accent-color:var(--mint);width:18px;height:18px}
   <div class="set"><label for="s-lang" data-i18n="set.lang"></label><select id="s-lang" data-tip-key="tip.lang"><option value="ko">한국어</option><option value="en">English</option></select></div>
   <div class="set"><label for="s-tips"><span data-i18n="set.tips"></span><small data-i18n="set.tips.sub"></small></label><input type="checkbox" id="s-tips" data-tip-key="tip.tipsToggle"></div>
 </div></dialog>
-<dialog id="login-dlg" aria-labelledby="login-h"><button type="button" class="close" data-i18n="btn.close" data-tip-key="tip.close.login"></button><div class="dialog-body"><h2 id="login-h" data-i18n="login.h"></h2><p data-i18n="login.p"></p><div id="gsi-box"></div></div></dialog>
+<dialog id="login-dlg" aria-labelledby="login-h"><button type="button" class="close" data-i18n-aria="btn.close" data-tip-key="tip.close.login"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="login-body">
+  <div class="login-logo"><img src="webtoon/icon.svg" alt=""><span data-i18n="brand"></span></div>
+  <h2 id="login-h" data-i18n="login.h"></h2><p class="login-p" data-i18n-html="login.p"></p>
+  <div id="gsi-box"></div>
+  <p class="login-legal"><a href="terms.html" data-i18n="foot.terms" data-tip-key="tip.foot.terms"></a><span aria-hidden="true">·</span><a href="privacy.html" data-i18n="foot.privacy" data-tip-key="tip.foot.privacy"></a></p>
+</div></dialog>
 <dialog id="prob-dlg" aria-labelledby="prob-h"><div class="dialog-body"><h2 id="prob-h"></h2><p id="prob-why"></p><button type="button" class="primary" id="prob-close" data-i18n="btn.close" data-tip-key="tip.close.prob"></button></div></dialog>
 <div id="tip" role="tooltip"></div>
 
+<script src="author-link.js"></script>
 <script>
 'use strict';
 // ── 번역 사전 (한국어가 원본, 영어는 번역). 문구는 ChatGPT 시안을 최대한 살렸다 ──
@@ -291,8 +313,8 @@ const I18N = {
     'tip.close.work': '닫기 (Esc)\n작품 창을 닫고 누른 버튼으로 돌아가요.',
     'tip.close.set': '닫기 (Esc)\n설정 창을 닫아요. 바꾼 것은 바로 저장돼요.',
     'tip.close.prob': '닫기 (Esc)\n알림 창을 닫아요.',
-    'login.h': '구글 계정으로 로그인', 'login.p': '아래 구글 버튼을 누르면 구글 로그인 창이 열려요. 포인트와 내 정보가 이 계정에 쌓여요.',
-    'tip.close.login': '닫기 (Esc)\n로그인하지 않고 창을 닫아요.',
+    'login.h': '나도컷에 로그인', 'login.p': '로그인하면 <b>포인트</b>로 유료 화를 열고, 읽던 화를 <b>이어 보고</b>, 작가라면 <b>작가 페이지</b>도 볼 수 있어요.',
+    'tip.close.login': '닫기 (Esc)\n로그인하지 않고 창을 닫아요.', 'tip.gsi': '구글 계정으로 로그인\n구글 로그인 창이 열려요. 고른 구글 계정으로 나도컷에 로그인해요.',
     'err.no_auth': '로그인이 끝났어요. 다시 로그인해 주세요.',
     'tip.lang': '언어\n화면 글자를 한국어 또는 영어로 바꿔요.',
     'tip.tipsToggle': '사용법 말풍선 켜기·끄기\n익숙해졌으면 꺼도 돼요.',
@@ -356,8 +378,8 @@ const I18N = {
     'tip.close.work': 'Close (Esc)\nClose the series window and return to the button you pressed.',
     'tip.close.set': 'Close (Esc)\nClose settings. Changes are saved right away.',
     'tip.close.prob': 'Close (Esc)\nClose this notice.',
-    'login.h': 'Sign in with Google', 'login.p': 'Press the Google button below to open the Google sign-in window. Your points and account info are kept with this account.',
-    'tip.close.login': 'Close (Esc)\nClose without signing in.',
+    'login.h': 'Sign in to NadoCut', 'login.p': 'Sign in to unlock paid episodes with <b>points</b>, <b>continue</b> where you left off, and open your <b>creator page</b> if you are a creator.',
+    'tip.close.login': 'Close (Esc)\nClose without signing in.', 'tip.gsi': 'Sign in with Google\nOpens the Google sign-in window. You sign in to NadoCut with the Google account you pick.',
     'err.no_auth': 'Your sign-in has ended. Please sign in again.',
     'tip.lang': 'Language\nSwitch the interface between Korean and English.',
     'tip.tipsToggle': 'Help tooltips on/off\nTurn off once you know your way around.',
@@ -528,22 +550,29 @@ const loginDlg = $('#login-dlg');
 async function login() {
   try { await loadGsi(); } catch (e) { return problem(e); }
   if (!gsiInit) { window.google.accounts.id.initialize({ client_id: NADO_GOOGLE_WEB_ID, ux_mode: 'popup', callback: signedIn }); gsiInit = true; }
-  const b = $('#gsi-box'); b.replaceChildren();
-  try { window.google.accounts.id.renderButton(b, { theme: 'outline', size: 'large', text: 'signin_with', locale: S.lang }); } catch { return problem({ code: 'other' }); }
-  hideTip(); loginDlg.showModal();
+  const b = $('#gsi-box'); b.replaceChildren(); b.dataset.tip = t('tip.gsi');
+  try { window.google.accounts.id.renderButton(b, { theme: 'filled_black', size: 'large', shape: 'pill', text: 'signin_with', logo_alignment: 'left', width: Math.min(300, Math.max(200, innerWidth - 80)), locale: S.lang }); } catch { return problem({ code: 'other' }); }
+  loginDlg.showModal(); hideTip();   // 창이 열리며 [X]에 포커스가 가도 말풍선이 제목을 가리지 않게
 }
 async function signedIn(r) {
   loginDlg.close();
   if (!r?.credential) return problem({ code: 'bad_google' });
   try {
     const x = await call('/v1/auth/google', { idToken: r.credential, device: '나도컷 웹', scopes: ['points'] });
-    // 작가 표시: 서버가 알려 주면 (작가 페이지는 게시 세션이 서버 통계·권한과 함께 만든다)
-    me.token = String(x.token || ''); me.email = x.user?.email || ''; me.author = !!(x.user?.author || x.user?.roles?.includes?.('author'));
-    saveMe(); renderMe();
+    me.token = String(x.token || ''); me.email = x.user?.email || ''; me.author = false;
+    saveMe(); renderMe(); checkAuthor();
   } catch (e) { problem(e); }
 }
 loginDlg.addEventListener('close', () => { if (!me.token) $('#b-login').focus(); });
-async function logout() { try { await call('/v1/auth/logout', {}); } catch { } me.token = ''; me.email = ''; me.author = false; saveMe(); menu(false); renderMe(); loadCatalog(); }
+// 작가인지는 서버 GET /v1/pub/me 만 안다 (로그인 응답에는 없어서 작가에게도 [작가 페이지] 링크가 안 보였음, 12-11 점검)
+async function checkAuthor() {
+  const token = me.token;
+  if (!token || !window.NadoAuthor) return;
+  const a = await window.NadoAuthor.check({ api: me.api || NADO_API, token });
+  if (token !== me.token || a === !!me.author) return;
+  me.author = a; saveMe(); renderMe();
+}
+async function logout() { try { await call('/v1/auth/logout', {}); } catch { } me.token = ''; me.email = ''; me.author = false; window.NadoAuthor?.forget(); saveMe(); menu(false); renderMe(); loadCatalog(); }   // 기억한 작가 판정도 지운다
 function renderMe() {
   const on = !!(me.token && me.email);
   $('#b-login').hidden = on; $('#acct-wrap').hidden = !on;
@@ -565,6 +594,7 @@ let tipTarget = null, pressTimer = null;
 function showTip(target) {
   if (!S.tips || !target?.dataset.tip) return hideTip();
   const [head, ...rest] = target.dataset.tip.split('\n');
+  const host = target.closest('dialog[open]') || document.body; if (tipEl.parentElement !== host) host.append(tipEl);   // 가운데 창 안의 버튼은 창 안에 띄운다 (밖에 두면 창 뒤 어두운 막 아래에 깔림)
   tipEl.replaceChildren(el('b', {}, head), rest.join('\n'));
   tipTarget = target;
   const r = target.getBoundingClientRect();
@@ -606,6 +636,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigat
 applyI18n();
 renderBiz();
 loadCatalog();
+checkAuthor();
 </script>
 </body>
 </html>
