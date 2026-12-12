@@ -1,0 +1,327 @@
+<!doctype html>
+<!-- 나도컷 · nadocut.com · 작가 등록 (12-11 대표님 결정: 미성년 작가는 받되 보호자 동의).
+     순서: 생년월일 → 만 19세 미만이면 보호자(법정대리인) 본인인증·동의 → 작가 본인인증 + 작가 계약서 1.1 동의(약관 5장 1항, 계약서 제8조·제10조).
+     본인인증(다날)은 아직 열리지 않아 자리만 둔다: 누르면 '준비 중' 창, 다음 단계로 지나갈 수 없다. 서버 API는 나도 서버 담당이 정하면 CREATOR_API 한 곳에 붙인다.
+     미성년 작가의 19세 작품은 서버가 막는다(이 쪽은 안내만). 나도보드 [나도컷에 올리기] 창이 이 쪽으로 잇는 일은 PC 담당 -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>나도컷 — 작가 등록</title>
+<meta name="description" content="나도컷(nadocut.com) 작가 등록: 본인인증 후 작가 계약서에 전자 동의, 만 19세 미만은 보호자 동의.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a1110">
+<link rel="icon" href="webtoon/icon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:dark;--bg:#0a1110;--ink:#f4f8ef;--muted:#b9c9c0;--mint:#c6f490;--mint-ink:#0f2113;--line:#36463d;--card:#101c17;--warn:#ffcf8a;--tip-bg:#f4f8ef;--tip-fg:#0f2113;--tip-head:#2f7a3c}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;-webkit-text-size-adjust:100%}
+a{color:inherit;text-underline-offset:3px}
+a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+[hidden]{display:none!important}
+main{max-width:760px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-left)) 40px max(16px,env(safe-area-inset-right))}
+header{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:21px;text-decoration:none;letter-spacing:-.04em}
+.brand img{width:32px;height:32px;border-radius:8px}
+h1{font-size:26px;letter-spacing:-.04em;margin:6px 0 4px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px;padding:0;list-style:none}
+.toc a{display:inline-block;text-decoration:none;background:#22362c;border:1px solid #496353;border-radius:6px;padding:7px 12px;font-size:14px}
+.note{color:var(--warn);font-size:13px;margin:8px 0 0}
+.legal{line-height:1.75;word-break:keep-all}
+.legal h2{font-size:18px;margin:2em 0 .4em;scroll-margin-top:16px;color:var(--mint)}
+.legal p{margin:.4em 0;color:var(--muted)}
+.legal ol,.legal ul{padding-left:1.4em}
+.legal li{margin:.35em 0}
+.legal li[id]{scroll-margin-top:16px}
+.legal b{color:var(--ink)}
+footer{margin-top:28px;border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px;font-size:13px;color:var(--muted)}
+footer nav,.set{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.biz{margin:0;font-size:12px;line-height:1.6}
+.lead{color:var(--muted);line-height:1.65;word-break:keep-all;margin:0 0 10px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;list-style:none;padding:0;margin:14px 0 18px;counter-reset:s}
+.steps li{counter-increment:s;font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+.steps li::before{content:counter(s) ". "}
+.steps li.on{color:var(--mint-ink);background:var(--mint);border-color:var(--mint);font-weight:800}
+.steps li.done{color:var(--ink);border-color:#496353}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:12px}
+.box h2{margin:0;font-size:18px}
+.box p{margin:0;color:var(--muted);line-height:1.65;word-break:keep-all}
+.box label{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.box label.chk{align-items:flex-start;line-height:1.55;flex-wrap:nowrap}
+.box h2:focus{outline:none}   /* 단계를 바꿀 때 제목으로 옮긴 포커스(화면 읽기 도구용)는 테두리 없이 */
+.box label.chk input{margin-top:4px}
+input[type=date],select{background:var(--bg);color:inherit;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit}
+.btn{background:#22362c;color:var(--ink);border:1px solid #496353;border-radius:8px;padding:9px 16px;font:inherit;cursor:pointer;white-space:nowrap}
+.btn.primary{background:var(--mint);color:var(--mint-ink);border-color:var(--mint);font-weight:800}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.idv{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px dashed #496353;border-radius:10px;padding:10px 12px}
+.idv span{flex:1 1 12em;color:var(--muted);font-size:14px}
+.warn{color:var(--warn)!important;font-size:14px}
+dialog{background:var(--card);color:var(--ink);border:1px solid #496353;border-radius:12px;padding:20px;width:min(420px,calc(100% - 32px))}
+dialog::backdrop{background:#020704d9}
+dialog h2{margin:0 0 8px;font-size:18px}
+dialog p{white-space:pre-line;color:var(--muted);line-height:1.6;margin:0}
+dialog .acts{margin-top:16px}
+#tip{position:fixed;z-index:100;max-width:min(300px,90vw);background:var(--tip-bg);color:var(--tip-fg);font-size:13px;line-height:1.55;padding:9px 12px;border-radius:8px;box-shadow:0 6px 20px #0008;pointer-events:none;opacity:0;transition:opacity .12s;white-space:pre-line}
+#tip.show{opacity:1}
+#tip b{display:block;font-size:13.5px;margin-bottom:2px;color:var(--tip-head)}
+</style>
+</head>
+<body>
+<main>
+  <header><a class="brand" href="./" data-tip-key="tip.home"><img src="webtoon/icon.svg" alt=""><span data-i18n="brand"></span></a></header>
+  <h1 data-i18n="h"></h1>
+  <p class="lead" data-i18n="lead"></p>
+  <p class="note" id="who"></p>
+  <ol class="steps"><li id="sp-birth" data-i18n="sp.birth"></li><li id="sp-guard" data-i18n="sp.guard"></li><li id="sp-contract" data-i18n="sp.contract"></li></ol>
+
+  <section class="box" id="st-birth" aria-labelledby="h-birth">
+    <h2 id="h-birth" data-i18n="birth.h"></h2>
+    <p data-i18n="birth.p"></p>
+    <label><span data-i18n="birth.label"></span> <input type="date" id="birth" autocomplete="bday" data-tip-key="tip.birth"></label>
+    <div class="acts"><button class="btn primary" id="b-birth" type="button" data-i18n="btn.next" data-tip-key="tip.next.birth"></button></div>
+  </section>
+
+  <section class="box" id="st-guard" aria-labelledby="h-guard" hidden>
+    <h2 id="h-guard" data-i18n="guard.h"></h2>
+    <p data-i18n="guard.p"></p>
+    <p class="warn" data-i18n="guard.no19"></p>
+    <label><span data-i18n="guard.rel"></span> <select id="g-rel" data-tip-key="tip.guard.rel"><option value="parent" data-i18n="rel.parent"></option><option value="guardian" data-i18n="rel.other"></option></select></label>
+    <div class="idv"><span id="g-idv-st" data-i18n="idv.notYet"></span><button class="btn" id="b-guard-idv" type="button" data-i18n="btn.guardIdv" data-tip-key="tip.guardIdv"></button></div>
+    <label class="chk"><input type="checkbox" id="g-agree" disabled data-tip-key="tip.guard.agree"> <span data-i18n="guard.agree"></span></label>
+    <div class="acts"><button class="btn" id="b-guard-back" type="button" data-i18n="btn.back" data-tip-key="tip.back"></button><button class="btn primary" id="b-guard" type="button" disabled data-i18n="btn.next" data-tip-key="tip.next.guard"></button></div>
+  </section>
+
+  <section class="box" id="st-contract" aria-labelledby="h-contract" hidden>
+    <h2 id="h-contract" data-i18n="contract.h"></h2>
+    <p data-i18n="contract.p"></p>
+    <p><a href="contract.html" target="_blank" rel="noopener" data-i18n="contract.link" data-tip-key="tip.contract.link"></a></p>
+    <p class="warn" id="c-minor" data-i18n="contract.minor" hidden></p>
+    <div class="idv"><span id="c-idv-st" data-i18n="idv.notYet"></span><button class="btn" id="b-idv" type="button" data-i18n="btn.idv" data-tip-key="tip.idv"></button></div>
+    <label class="chk"><input type="checkbox" id="c-agree" data-tip-key="tip.contract.agree"> <span data-i18n="contract.agree"></span></label>
+    <div class="acts"><button class="btn" id="b-contract-back" type="button" data-i18n="btn.back" data-tip-key="tip.back"></button><button class="btn primary" id="b-submit" type="button" disabled data-i18n="btn.submit" data-tip-key="tip.submit"></button></div>
+  </section>
+
+  <section class="box" id="st-done" aria-labelledby="h-done" hidden>
+    <h2 id="h-done" data-i18n="done.h"></h2>
+    <p data-i18n="done.p"></p>
+    <p class="warn" id="d-minor" data-i18n="contract.minor" hidden></p>
+    <div class="acts"><a class="btn primary" href="./" data-i18n="btn.toHome" data-tip-key="tip.toHome"></a></div>
+  </section>
+
+  <footer>
+    <nav>
+      <a href="./" data-i18n="foot.home" data-tip-key="tip.home"></a>
+      <a href="terms.html#creator" data-i18n="foot.terms" data-tip-key="tip.foot.terms"></a>
+      <a href="contract.html" data-i18n="foot.contract" data-tip-key="tip.foot.contract"></a>
+      <a href="privacy.html" data-i18n="foot.privacy" data-tip-key="tip.foot.privacy"></a>
+    </nav>
+    <div class="set">
+      <label><span data-i18n="set.lang"></span> <select id="s-lang" data-tip-key="tip.lang"><option value="ko">한국어</option><option value="en">English</option></select></label>
+      <label><input type="checkbox" id="s-tips" data-tip-key="tip.tipsToggle"> <span data-i18n="set.tips"></span></label>
+    </div>
+    <p class="biz" data-biz hidden></p>
+  </footer>
+</main>
+<!-- 안내·오류는 가운데 창 (모든 나도 프로그램 규칙) -->
+<dialog id="dlg" aria-labelledby="dlg-h"><h2 id="dlg-h"></h2><p id="dlg-p"></p>
+  <div class="acts"><button class="btn primary" id="dlg-close" type="button" data-i18n="btn.close" data-tip-key="tip.close"></button></div></dialog>
+<div id="tip" role="tooltip"></div>
+<script src="biz.js"></script>
+<script>
+'use strict';
+// 한국어가 원본, 영어는 번역 (철칙 2)
+const I18N = {
+  ko: {
+    brand: '나도컷', title: '나도컷 — 작가 등록', h: '작가 등록', lead: '나도컷에 작품을 올리려면 먼저 작가로 등록해요. 본인인증을 하고 작가 계약서에 전자로 동의하면 돼요. 만 19세 미만이면 보호자(법정대리인)의 동의도 필요해요.',
+    'done.h': '작가로 등록됐어요', 'done.p': '이제 나도보드에서 나도컷에 작품을 올릴 수 있어요. 동의한 계약서는 아래 [작가 계약서]에서 언제든 다시 볼 수 있어요.', 'btn.toHome': '나도컷 첫 화면으로', 'tip.toHome': '나도컷 첫 화면으로\n작품을 둘러보는 첫 화면으로 가요.',
+    'dlg.guardH': '보호자 본인인증은 준비 중이에요', 'dlg.guard': '보호자(법정대리인) 휴대폰 본인인증을 준비하고 있어요. 열리기 전에는 보호자 동의를 마칠 수 없어요. 열리면 나도컷 첫 화면에서 알려 드릴게요.',
+    'dlg.fixedH': '생년월일을 바꿀 수 없어요', 'dlg.fixed': '이 계정에는 처음 등록한 생년월일이 있어요. 한 번 넣은 생년월일은 바꿀 수 없어요. 잘못 넣었다면 고객센터로 알려 주세요.',
+    'dlg.gFailH': '보호자 본인인증을 확인하지 못했어요', 'dlg.gFail': '만 19세 이상인 보호자 본인의 휴대폰으로 다시 인증해 주세요.',
+    'dlg.netH': '인터넷 연결을 확인해 주세요', 'dlg.net': '서버에 닿지 못했어요. 연결을 확인하고 다시 눌러 주세요.',
+    'dlg.failH': '등록하지 못했어요', 'dlg.fail': '잠시 뒤 다시 해 주세요. 계속 안 되면 고객센터로 알려 주세요.',
+    'who.guard': '{email} 계정은 생년월일을 넣었고, 보호자 동의만 남았어요.',
+    who: '{email} 계정으로 등록해요.', whoNone: '나도컷 첫 화면에서 구글로 로그인한 뒤 등록할 수 있어요. 지금은 단계만 둘러볼 수 있어요.',
+    'sp.birth': '생년월일', 'sp.guard': '보호자 동의', 'sp.contract': '계약서 동의',
+    'birth.h': '생년월일을 넣어 주세요', 'birth.p': '만 19세 미만인지 확인해요. 만 19세 미만이면 보호자 동의 단계를 거쳐요. 실제 나이는 본인인증 결과로 다시 확인해요.', 'birth.label': '생년월일', 'tip.birth': '생년월일\n태어난 날을 골라요. 본인인증 결과와 다르면 등록되지 않아요.',
+    'btn.next': '다음', 'tip.next.birth': '다음\n만 19세 미만이면 보호자 동의 단계로, 아니면 계약서 동의 단계로 가요.', 'tip.next.guard': '다음\n보호자 본인인증과 동의를 마쳐야 누를 수 있어요.',
+    'btn.back': '이전', 'tip.back': '이전\n앞 단계로 돌아가요. 넣은 값은 그대로 있어요.',
+    'guard.h': '보호자(법정대리인) 동의', 'guard.p': '만 19세 미만 작가는 보호자의 동의를 받아야 작가 계약을 맺을 수 있어요(작가 계약서 제8조). 보호자가 본인인증을 하고 아래에 동의해 주세요. 작가 몫은 작가 본인 명의 계좌로 지급해요.',
+    'guard.no19': '만 19세 미만 작가는 19세 이용가 작품을 올릴 수 없어요.',
+    'guard.rel': '작가와의 관계', 'tip.guard.rel': '작가와의 관계\n동의하는 보호자가 작가의 부모인지, 그 밖의 법정대리인인지 골라요.', 'rel.parent': '부모', 'rel.other': '그 밖의 법정대리인',
+    'btn.guardIdv': '보호자 본인인증', 'tip.guardIdv': '보호자 본인인증\n보호자가 휴대폰 본인인증을 해요. 인증 결과는 동의 기록과 함께 보관해요.',
+    'guard.agree': '나는 이 작가의 보호자(법정대리인)로서 작가 계약서 1.1을 읽었고, 작가가 이 계약을 맺는 데 동의해요.', 'tip.guard.agree': '보호자 동의\n보호자 본인인증을 마친 뒤에 체크할 수 있어요.',
+    'contract.h': '작가 계약서 동의', 'contract.p': '작가 계약서 전문을 읽고, 본인인증을 한 뒤 동의해 주세요. 동의한 때·계정·본인인증 결과·계약서 판 번호를 보관하고, 요청하면 사본을 드려요(작가 계약서 제10조).',
+    'contract.link': '나도컷 작가 계약서 1.1 전문 보기', 'tip.contract.link': '작가 계약서 전문\n새 창에서 계약서 1.1 전문을 열어요.',
+    'contract.minor': '보호자 동의를 마친 만 19세 미만 작가예요. 19세 이용가 작품은 올릴 수 없어요.',
+    'btn.idv': '작가 본인인증', 'tip.idv': '작가 본인인증\n작가 본인이 휴대폰 본인인증을 해요. 실명·생년월일을 확인하고 정산에 써요.',
+    'idv.notYet': '본인인증 전이에요.', 'idv.done': '본인인증을 마쳤어요.',
+    'contract.agree': '작가 계약서 1.1 전문을 읽었고, 본인인증 후 이 계약에 전자로 동의해요.', 'tip.contract.agree': '계약서 동의\n계약서 전문을 읽은 뒤 체크해요. 본인인증을 마쳐야 등록할 수 있어요.',
+    'btn.submit': '동의하고 작가 등록', 'tip.submit': '동의하고 작가 등록\n본인인증·계약서 동의(만 19세 미만은 보호자 동의까지)를 마치면 누를 수 있어요. 등록하면 나도보드에서 작품을 올릴 수 있어요.',
+    'dlg.idvH': '본인인증은 곧 열려요', 'dlg.idv': '휴대폰 본인인증을 준비하고 있어요. 열리기 전에는 다음 단계로 넘어갈 수 없어요. 열리면 나도컷 첫 화면에서 알려 드릴게요.',
+    'dlg.birthH': '생년월일을 확인해 주세요', 'dlg.birth': '생년월일을 골라 주세요. 오늘보다 뒤의 날짜는 넣을 수 없어요.',
+    'dlg.loginH': '로그인해 주세요', 'dlg.login': '나도컷 첫 화면에서 구글로 로그인한 뒤 다시 와 주세요.', 'dlg.offH': '아직 등록할 수 없어요', 'dlg.off': '작가 등록을 준비하고 있어요. 잠시 뒤 다시 해 주세요.',
+    'btn.close': '닫기', 'tip.close': '닫기\n이 창을 닫아요.',
+    'foot.home': '나도컷 첫 화면', 'foot.terms': '이용약관 5장', 'foot.contract': '작가 계약서', 'foot.privacy': '개인정보처리방침',
+    'tip.home': '나도컷 첫 화면\n웹툰관으로 돌아가요.', 'tip.foot.terms': '이용약관 5장\n작가 수익 분배와 정산 규정을 봐요.', 'tip.foot.contract': '작가 계약서\n작가 계약서 1.1 전문을 봐요.', 'tip.foot.privacy': '개인정보처리방침\n어떤 정보를 받고 어떻게 지키는지 봐요.',
+    'set.lang': '언어', 'tip.lang': '언어\n화면 글자를 한국어 또는 영어로 바꿔요.', 'set.tips': '사용법 말풍선', 'tip.tipsToggle': '사용법 말풍선\n끄면 버튼 설명이 뜨지 않아요. 익숙해졌을 때 꺼 두세요.',
+  },
+  en: {
+    brand: 'NadoCut', title: 'NadoCut — Creator registration', h: 'Creator registration', lead: 'To publish works on NadoCut, first register as a creator. Verify your identity and agree to the Creator Agreement electronically. If you are under 19, your guardian (legal representative) must also agree.',
+    'done.h': 'You are registered as a creator', 'done.p': 'You can now publish works to NadoCut from NadoBoard. You can read the agreement you accepted at any time from [Creator Agreement] below.', 'btn.toHome': 'Go to NadoCut home', 'tip.toHome': 'Go to NadoCut home\nGo to the home page where you browse works.',
+    'dlg.guardH': 'Guardian identity verification is coming soon', 'dlg.guard': 'We are preparing phone identity verification for guardians (legal representatives). Guardian consent cannot be completed until it opens. We will let you know on the NadoCut home page when it does.',
+    'dlg.fixedH': 'Date of birth cannot be changed', 'dlg.fixed': 'This account already has the date of birth you registered first. Once entered, it cannot be changed. If it is wrong, please contact support.',
+    'dlg.gFailH': 'Could not confirm the guardian verification', 'dlg.gFail': 'Please verify again with the phone of a guardian who is 19 or older.',
+    'dlg.netH': 'Check your internet connection', 'dlg.net': 'Could not reach the server. Check your connection and try again.',
+    'dlg.failH': 'Could not register', 'dlg.fail': 'Please try again shortly. If it keeps failing, please contact support.',
+    'who.guard': '{email} has entered a date of birth. Only guardian consent is left.',
+    who: 'Registering with {email}.', whoNone: 'Sign in with Google on the NadoCut home page to register. For now you can only look through the steps.',
+    'sp.birth': 'Date of birth', 'sp.guard': 'Guardian consent', 'sp.contract': 'Agreement',
+    'birth.h': 'Enter your date of birth', 'birth.p': 'We check whether you are under 19. If you are, you go through the guardian consent step. Your actual age is checked again with identity verification.', 'birth.label': 'Date of birth', 'tip.birth': 'Date of birth\nPick the day you were born. Registration fails if it does not match identity verification.',
+    'btn.next': 'Next', 'tip.next.birth': 'Next\nGo to guardian consent if you are under 19, otherwise to the agreement step.', 'tip.next.guard': 'Next\nAvailable once your guardian has verified their identity and agreed.',
+    'btn.back': 'Back', 'tip.back': 'Back\nGo to the previous step. What you entered is kept.',
+    'guard.h': 'Guardian (legal representative) consent', 'guard.p': 'Creators under 19 need their guardian\'s consent to enter the creator agreement (Article 8 of the Creator Agreement). Your guardian verifies their identity and agrees below. Creator earnings are paid to an account in the creator\'s own name.',
+    'guard.no19': 'Creators under 19 cannot publish works rated 19+.',
+    'guard.rel': 'Relationship to the creator', 'tip.guard.rel': 'Relationship to the creator\nChoose whether the consenting guardian is the creator\'s parent or another legal representative.', 'rel.parent': 'Parent', 'rel.other': 'Other legal representative',
+    'btn.guardIdv': 'Guardian identity verification', 'tip.guardIdv': 'Guardian identity verification\nThe guardian verifies their identity by mobile phone. The result is kept with the consent record.',
+    'guard.agree': 'As this creator\'s guardian (legal representative), I have read Creator Agreement 1.1 and agree to the creator entering into it.', 'tip.guard.agree': 'Guardian consent\nAvailable after the guardian completes identity verification.',
+    'contract.h': 'Agree to the Creator Agreement', 'contract.p': 'Read the full Creator Agreement, verify your identity, then agree. We keep the time of agreement, your account, the verification result and the agreement version, and give you a copy on request (Article 10 of the Creator Agreement).',
+    'contract.link': 'Read the full NadoCut Creator Agreement 1.1', 'tip.contract.link': 'Full Creator Agreement\nOpens the full text of Agreement 1.1 in a new window.',
+    'contract.minor': 'You are a creator under 19 with guardian consent. You cannot publish works rated 19+.',
+    'btn.idv': 'Creator identity verification', 'tip.idv': 'Creator identity verification\nThe creator verifies their own identity by mobile phone. We check your legal name and date of birth and use them for payouts.',
+    'idv.notYet': 'Identity not verified yet.', 'idv.done': 'Identity verified.',
+    'contract.agree': 'I have read the full Creator Agreement 1.1 and, after verifying my identity, agree to it electronically.', 'tip.contract.agree': 'Agree to the agreement\nCheck this after reading the full agreement. You need identity verification to register.',
+    'btn.submit': 'Agree and register', 'tip.submit': 'Agree and register\nAvailable once identity verification and agreement (plus guardian consent if under 19) are done. After registering you can publish works from NadoBoard.',
+    'dlg.idvH': 'Identity verification is coming soon', 'dlg.idv': 'Mobile identity verification is being prepared. You cannot go to the next step until it opens. We will announce it on the NadoCut home page.',
+    'dlg.birthH': 'Check your date of birth', 'dlg.birth': 'Please pick your date of birth. A date after today cannot be entered.',
+    'dlg.loginH': 'Please sign in', 'dlg.login': 'Sign in with Google on the NadoCut home page, then come back.', 'dlg.offH': 'Registration is not open yet', 'dlg.off': 'Creator registration is being prepared. Please try again later.',
+    'btn.close': 'Close', 'tip.close': 'Close\nCloses this window.',
+    'foot.home': 'NadoCut home', 'foot.terms': 'Terms, chapter 5', 'foot.contract': 'Creator Agreement', 'foot.privacy': 'Privacy Policy',
+    'tip.home': 'NadoCut home\nBack to the webtoon hall.', 'tip.foot.terms': 'Terms, chapter 5\nSee the creator earnings and payout rules.', 'tip.foot.contract': 'Creator Agreement\nSee the full Creator Agreement 1.1.', 'tip.foot.privacy': 'Privacy Policy\nSee what information we collect and how we protect it.',
+    'set.lang': 'Language', 'tip.lang': 'Language\nSwitch the interface between Korean and English.', 'set.tips': 'Help tooltips', 'tip.tipsToggle': 'Help tooltips\nWhen off, button descriptions do not appear. Turn off once you are used to it.',
+  },
+};
+// 본인인증(다날)이 열리면 true + idv(who)를 진짜 인증 창으로(받은 identityVerificationId는 F.idvId에).
+// 서버(f623dfd9): GET·POST /v1/me/author {birthDate, terms} → status none|ok|guardian_needed, minor · POST /v1/me/author/guardian {identityVerificationId, relation, contract} (다날 전엔 501 not_ready)
+const IDV_READY = false, CONTRACT_V = '1.1', NADO_API_DEFAULT = 'https://nado-api.atr2023korea.workers.dev';
+const store = (() => { try { return JSON.parse(localStorage.getItem('nadowebtoon')) || {}; } catch { return {}; } })();
+const S = store.set = store.set || { lang: 'ko', theme: 'dusk', tips: true, speed: 3 };
+{ const q = new URLSearchParams(location.search).get('lang'); if (q === 'ko' || q === 'en') S.lang = q; }
+function saveSet() { try { const o = JSON.parse(localStorage.getItem('nadowebtoon')) || {}; o.set = S; localStorage.setItem('nadowebtoon', JSON.stringify(o)); } catch { } }
+const reader = (() => { try { return JSON.parse(localStorage.getItem('nadocut-reader')) || {}; } catch { return {}; } })();
+{ const q = new URLSearchParams(location.search).get('api'); if (q && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(q)) reader.api = q; }   // 개발용 서버만
+const API = () => reader.api || NADO_API_DEFAULT;
+async function call(path, body) {
+  let r; try { r = await fetch(API() + path, { method: body ? 'POST' : 'GET', cache: 'no-store', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + reader.token }, body: body ? JSON.stringify(body) : undefined }); } catch { return { net: true }; }
+  const j = await r.json().catch(() => ({}));
+  return { status: r.status, ok: r.ok, j, code: j.error || j.code || '' };
+}
+const t = (k, v = {}) => (I18N[S.lang]?.[k] ?? I18N.ko[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');
+const $ = q => document.querySelector(q);
+
+// 상태: 단계(birth·guard·contract), 만 나이, 본인인증 결과 (본인·보호자). 동의 기록은 서버가 남긴다
+const F = { step: 'birth', age: null, minor: false, reg: 'none', idv: { self: false, guard: false }, idvId: { self: '', guard: '' } };   // reg = 서버의 작가 상태
+// 만 나이: 생일이 지났으면 해 차이, 아니면 하나 뺀다
+function ageOf(s, now = new Date()) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); if (!m) return null;
+  const b = new Date(+m[1], +m[2] - 1, +m[3]); if (isNaN(b) || b > now || +m[1] < now.getFullYear() - 120) return null;
+  let a = now.getFullYear() - b.getFullYear(); if (now.getMonth() < b.getMonth() || (now.getMonth() === b.getMonth() && now.getDate() < b.getDate())) a--;
+  return a;
+}
+function say(h, p) { const d = $('#dlg'); $('#dlg-h').textContent = t(h); $('#dlg-p').textContent = t(p); try { d.showModal(); } catch { d.open = true; } hideTip(); }
+$('#dlg-close').onclick = () => $('#dlg').close();
+function go(step) { F.step = step; render(); const h = $('#st-' + step + ' h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
+function idv(who) { if (!IDV_READY) return who === 'guard' ? say('dlg.guardH', 'dlg.guard') : say('dlg.idvH', 'dlg.idv'); }   // 다날 연결 뒤: 인증 창 → F.idv[who] = true → render()
+function render() {
+  document.documentElement.lang = S.lang; document.title = t('title');
+  document.querySelectorAll('[data-i18n]').forEach(e => { e.textContent = t(e.dataset.i18n); });
+  document.querySelectorAll('[data-tip-key]').forEach(e => { e.dataset.tip = t(e.dataset.tipKey); });
+  $('#who').textContent = reader.token ? t(F.reg === 'guardian_needed' ? 'who.guard' : 'who', { email: reader.email || '-' }) : t('whoNone');
+  for (const s of ['birth', 'guard', 'contract', 'done']) $('#st-' + s).hidden = F.step !== s;
+  $('.steps').hidden = F.step === 'done'; $('#d-minor').hidden = !F.minor;
+  $('#b-guard-back').hidden = F.reg !== 'none';   // 서버에 생년월일이 들어갔으면 되돌아가 바꿀 수 없다
+  const order = F.minor ? ['birth', 'guard', 'contract'] : ['birth', 'contract'], at = order.indexOf(F.step);
+  $('#sp-guard').hidden = F.age !== null && !F.minor;   // 만 19세 이상이면 보호자 단계는 목록에서 뺀다
+  for (const s of ['birth', 'guard', 'contract']) { const li = $('#sp-' + s), i = order.indexOf(s); li.className = s === F.step ? 'on' : i >= 0 && i < at ? 'done' : ''; li.setAttribute('aria-current', s === F.step ? 'step' : 'false'); }
+  $('#g-idv-st').textContent = t(F.idv.guard ? 'idv.done' : 'idv.notYet'); $('#c-idv-st').textContent = t(F.idv.self ? 'idv.done' : 'idv.notYet');
+  $('#g-agree').disabled = !F.idv.guard; if (!F.idv.guard) $('#g-agree').checked = false;
+  $('#b-guard').disabled = !(F.idv.guard && $('#g-agree').checked);
+  $('#c-minor').hidden = !F.minor;
+  $('#b-submit').disabled = !(F.idv.self && $('#c-agree').checked && (!F.minor || F.idv.guard));
+  $('#s-lang').value = S.lang; $('#s-tips').checked = S.tips !== false;
+  fillBiz(S.lang);
+}
+$('#b-birth').onclick = () => {
+  const a = ageOf($('#birth').value); if (a === null) return say('dlg.birthH', 'dlg.birth');
+  F.age = a; F.minor = a < 19; go(F.minor ? 'guard' : 'contract');
+};
+$('#b-guard-idv').onclick = () => idv('guard');
+$('#g-agree').onchange = render;
+$('#b-guard').onclick = () => { if (F.idv.guard && $('#g-agree').checked) go('contract'); };
+$('#b-guard-back').onclick = () => go('birth');
+$('#b-idv').onclick = () => idv('self');
+$('#c-agree').onchange = render;
+$('#b-contract-back').onclick = () => go(F.minor ? 'guard' : 'birth');
+// 서버 오류 → 가운데 창
+function fail(x) {
+  if (x.net) return say('dlg.netH', 'dlg.net');
+  if (x.status === 401) return say('dlg.loginH', 'dlg.login');
+  if (x.code === 'author_fixed') return say('dlg.fixedH', 'dlg.fixed');
+  if (x.code === 'not_ready' || x.status === 501) return say('dlg.guardH', 'dlg.guard');
+  if (x.code === 'guardian_failed') { F.idv.guard = false; F.idvId.guard = ''; render(); return say('dlg.gFailH', 'dlg.gFail'); }
+  if (x.code === 'bad_request') return say('dlg.birthH', 'dlg.birth');
+  if ([404, 405, 503].includes(x.status)) return say('dlg.offH', 'dlg.off');
+  return say('dlg.failH', 'dlg.fail');
+}
+// 서버 답을 화면 상태로: ok → 다 됨, guardian_needed → 보호자 단계(생년월일은 고정)
+function apply(j) {
+  F.reg = j.status || 'none'; if (typeof j.minor === 'boolean') F.minor = j.minor;
+  if (F.reg === 'ok') return go('done');
+  if (F.reg === 'guardian_needed') { F.minor = true; return go('guard'); }
+  render();
+}
+$('#b-submit').onclick = async () => {
+  if ($('#b-submit').disabled) return;
+  if (!reader.token) return say('dlg.loginH', 'dlg.login');
+  $('#b-submit').disabled = true;
+  try {
+    // 1) 작가 가입(생년월일·동의한 계약서 판). 이미 들어가 있으면 건너뜀
+    if (F.reg === 'none') { const x = await call('/v1/me/author', { birthDate: $('#birth').value, terms: CONTRACT_V }); if (!x.ok) return fail(x); F.reg = x.j.status || 'none'; if (typeof x.j.minor === 'boolean') F.minor = x.j.minor; }
+    // 2) 미성년이면 보호자 본인인증·동의 기록
+    if (F.reg === 'guardian_needed') { const x = await call('/v1/me/author/guardian', { identityVerificationId: F.idvId.guard, relation: $('#g-rel').value, contract: CONTRACT_V }); if (!x.ok) return fail(x); F.reg = x.j.status || F.reg; }
+    if (F.reg === 'ok') return go('done');
+    fail({});
+  } finally { if (F.step !== 'done') render(); }
+};
+// 들어올 때 서버의 작가 상태를 본다 (로그인한 경우만)
+async function load() {
+  if (!reader.token) return;
+  const x = await call('/v1/me/author');
+  if (x.ok) apply(x.j);
+}
+$('#s-lang').onchange = e => { S.lang = e.target.value; saveSet(); render(); };
+$('#s-tips').onchange = e => { S.tips = e.target.checked; saveSet(); hideTip(); };
+// 말풍선 (철칙 1): 마우스 올리기·키보드 포커스·길게 누르기, 아래 설정에서 끄기
+const tipEl = $('#tip'); let pressTimer = null;
+function showTip(g) {
+  if (S.tips === false || !g?.dataset.tip) return hideTip();
+  const [head, ...rest] = g.dataset.tip.split('\n'), b = document.createElement('b'); b.textContent = head;
+  tipEl.replaceChildren(b, rest.join('\n')); tipEl.classList.add('show');
+  const r = g.getBoundingClientRect(), w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+  let y = r.bottom + 8; if (y + h > innerHeight - 8) y = r.top - h - 8;
+  tipEl.style.left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8) + 'px'; tipEl.style.top = Math.max(8, y) + 'px';
+}
+function hideTip() { tipEl.classList.remove('show'); }
+document.addEventListener('mouseover', e => showTip(e.target.closest?.('[data-tip]')));
+document.addEventListener('focusin', e => showTip(e.target.closest?.('[data-tip]')));
+document.addEventListener('focusout', hideTip);
+document.addEventListener('touchstart', e => { const g = e.target.closest?.('[data-tip]'); clearTimeout(pressTimer); if (g) pressTimer = setTimeout(() => showTip(g), 500); }, { passive: true });
+['touchend', 'touchmove', 'scroll'].forEach(ev => document.addEventListener(ev, () => { clearTimeout(pressTimer); if (ev !== 'touchend') hideTip(); else setTimeout(hideTip, 1400); }, { passive: true }));
+render();
+load();
+</script>
+</body>
+</html>

@@ -49,6 +49,10 @@ tr.pick{cursor:pointer}
 tr.pick:hover td{background:#16251e}
 tr.pick[aria-selected=true] td{background:#1b2e24}
 tr.pick button{all:unset;cursor:pointer;font-weight:700}
+/* 작품 종류 꼬리표 (12-11 대표님 "웹툰인지 소설인지가 안보인다"): 같은 제목도 종류로 구별 */
+.kind{display:inline-block;margin-left:7px;padding:1px 7px;border-radius:999px;border:1px solid currentColor;font-size:11.5px;font-weight:700;line-height:1.5;vertical-align:1px;white-space:nowrap;cursor:default}
+.kind.webtoon{color:var(--mint)}.kind.novel{color:var(--warn)}.kind.video{color:#c9b6ff}
+#detail-h .kind{font-size:12px;vertical-align:2px}
 .st{font-size:12px;color:var(--muted)}
 /* 날짜별 막대: 조회수(연두)와 그중 유료(파랑) */
 .chart{display:flex;align-items:flex-end;gap:2px;height:140px;padding-top:6px}
@@ -184,7 +188,9 @@ const I18N = {
     'tip.th.views': '조회수\n독자가 화를 연 횟수예요. 한 사람이 같은 날 같은 화를 여러 번 열어도 1회로 세고, 작가 본인이 연 것은 세지 않아요.',
     'tip.th.paid': '유료 조회수\n유료 회차를 포인트로 열어 읽은 횟수예요. 조회수 안에 들어 있어요.',
     'tip.th.eps': '화\n공개한 화 수예요.', 'tip.th.ep': '화\n화 번호와 제목이에요.', 'tip.th.status': '상태\n공개·예약·내림·막힘 중 지금 상태예요.',
-    'tip.work': '{title}\n누르면 이 작품의 날짜별 막대와 화별 숫자를 봐요.',
+    'tip.work': '{title} · {kind}\n누르면 이 작품의 날짜별 막대와 화별 숫자를 봐요.',
+    'kind.webtoon': '웹툰', 'kind.novel': '소설', 'kind.video': '영상',
+    'tip.kind.webtoon': '웹툰\n그림 컷으로 보는 작품이에요. 나도컷 웹툰관에 나와요.', 'tip.kind.novel': '소설\n글로 읽는 작품이에요. 나도컷 소설관에 나와요.', 'tip.kind.video': '영상\n컷마다 영상으로 보는 작품이에요. 나도컷 영상관에 나와요.',
     'lg.views': '조회수', 'lg.paid': '그중 유료', 'paid.free': '유료 구간: 모두 무료', 'paid.guide': '유료 구간: 회사 가이드대로 · {from}화부터 한 화 {price}P', 'paid.custom': '유료 구간: 직접 정함 · {from}화부터 한 화 {price}P', 'paid.wait': ', 올린 지 {n}일 지나면 무료', 'paid.later': ' (나도컷 결제가 열리면 적용돼요)',
     'tip.paid': '유료 구간\n몇 화부터 포인트로 열게 할지예요. 바꾸려면 나도보드에서 이 작품을 다시 올릴 때 [가이드대로]·[직접 정하기]·[모두 무료] 중에 고르세요.', 'ep': '{n}화',
     's.live': '공개', 's.scheduled': '예약', 's.review': '확인 중', 's.hidden': '내림', 's.blocked': '막힘',
@@ -216,7 +222,9 @@ const I18N = {
     'tip.th.views': 'Views\nHow many times readers opened an episode. One person opening the same episode many times in a day counts once, and your own views do not count.',
     'tip.th.paid': 'Paid views\nHow many times a paid episode was opened with points and read. Included in views.',
     'tip.th.eps': 'Episodes\nNumber of published episodes.', 'tip.th.ep': 'Episode\nEpisode number and title.', 'tip.th.status': 'Status\nPublished, scheduled, taken down or blocked.',
-    'tip.work': '{title}\nPress to see daily bars and per-episode numbers for this work.',
+    'tip.work': '{title} · {kind}\nPress to see daily bars and per-episode numbers for this work.',
+    'kind.webtoon': 'Webtoon', 'kind.novel': 'Novel', 'kind.video': 'Video',
+    'tip.kind.webtoon': 'Webtoon\nA work read as illustrated cuts. It appears in the NadoCut webtoon hall.', 'tip.kind.novel': 'Novel\nA work read as text. It appears in the NadoCut novel hall.', 'tip.kind.video': 'Video\nA work watched as a video for each cut. It appears in the NadoCut video hall.',
     'lg.views': 'Views', 'lg.paid': 'of which paid', 'paid.free': 'Paid episodes: all free', 'paid.guide': 'Paid episodes: company guide · from episode {from}, {price}P each', 'paid.custom': 'Paid episodes: set by you · from episode {from}, {price}P each', 'paid.wait': ', free {n} days after upload', 'paid.later': ' (takes effect once NadoCut payments open)',
     'tip.paid': 'Paid episodes\nFrom which episode readers unlock with points. To change it, upload this work again from NadoBoard and choose Follow the guide, Set my own, or All free.', 'ep': 'Ep. {n}',
     's.live': 'Published', 's.scheduled': 'Scheduled', 's.review': 'Checking', 's.hidden': 'Taken down', 's.blocked': 'Blocked',
@@ -297,6 +305,11 @@ const today = () => new Date(Date.now() + KST).toISOString().slice(0, 10);
 const back = (d, n) => new Date(Date.parse(d) - n * 86400000).toISOString().slice(0, 10);
 let data = null, pick = null, range = { days: 30 };
 
+// 작품 종류: /v1/pub/stats 에는 아직 medium이 없어 내 작품 목록 /v1/pub/mine (작품마다 medium) 에서 한 번 받아 둔다. 못 받으면 꼬리표만 없음
+let kinds = null;
+const kindOf = w => ['webtoon', 'novel', 'video'].includes(w.medium) ? w.medium : kinds?.[w.id] || '';
+async function loadKinds() { try { const j = await call('/v1/pub/mine'); kinds = Object.fromEntries((j.works || []).map(w => [w.id, w.medium || 'webtoon'])); } catch { kinds = {}; } if (data) render(); }
+function kindTag(k) { const s = document.createElement('span'); s.className = 'kind ' + k; s.textContent = t('kind.' + k); s.dataset.tip = t('tip.kind.' + k); return s; }
 async function load() {
   if (!me.token) return gate('gate.login');
   const to = range.days ? today() : $('#to').value, from = range.days ? back(to, range.days - 1) : $('#from').value;
@@ -308,6 +321,7 @@ async function load() {
     return problem(t('prob.load'), e);
   }
   gateKey = ''; $('#gate').hidden = true; $('#gate-login').hidden = true; $('#stats').hidden = false;
+  if (!kinds && data.works.some(w => !w.medium)) { kinds = {}; loadKinds(); }   // 처음 한 번만
   if (!data.works.some(w => w.id === pick)) pick = data.works[0]?.id || null;
   render();
 }
@@ -329,10 +343,11 @@ function render() {
   $('#works tbody').replaceChildren(...data.works.map(w => {
     const tr = document.createElement('tr'), b = document.createElement('button'), td = document.createElement('td');
     tr.className = 'pick'; tr.setAttribute('aria-selected', String(w.id === pick));
-    b.type = 'button'; b.textContent = w.title; b.dataset.tip = t('tip.work', { title: w.title });
+    const k = kindOf(w);
+    b.type = 'button'; b.textContent = w.title; b.dataset.tip = t('tip.work', { title: w.title, kind: k ? t('kind.' + k) : '' }).replace(' · \n', '\n');
     b.onclick = () => { pick = w.id; render(); };
     tr.onclick = e => { if (e.target !== b) b.click(); };
-    td.append(b);
+    td.append(b); if (k) td.append(kindTag(k));
     tr.append(td, cell(num(w.views), 'num'), cell(num(w.paidViews), 'num paid'), cell(num(w.episodes.length), 'num'));
     return tr;
   }));
@@ -340,6 +355,7 @@ function render() {
   $('#detail').hidden = !w;
   if (!w) return;
   $('#detail-h').textContent = t('detail.h', { title: w.title });
+  { const k = kindOf(w); if (k) $('#detail-h').append(kindTag(k)); }
   const pd = w.paid || { mode: 'free' };   // 유료 구간 (2026-12-07): 나도보드에서 올릴 때 고른 것
   $('#detail-paid').textContent = pd.mode === 'free' || !pd.from ? t('paid.free') : t('paid.' + (pd.mode === 'custom' ? 'custom' : 'guide'), pd) + (pd.waitDays ? t('paid.wait', { n: pd.waitDays }) : '') + t('paid.later');
   const max = Math.max(1, ...w.daily.map(d => d.views));

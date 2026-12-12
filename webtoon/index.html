@@ -185,6 +185,19 @@ select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--li
 .rep-lead{margin:0;padding:0 18px 10px;color:var(--sub);font-size:13px}.set.rep{justify-content:flex-start;cursor:pointer}.set.rep input{margin:0}
 .set.rep-more{flex-direction:column;align-items:stretch;gap:6px}.rep-more textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;resize:vertical}
 .rep-msg{margin:0;padding:12px 18px;border-top:1px solid var(--line)}.rep-msg.bad{color:#ff8a80;font-weight:700}
+/* 유료 회차 (12-11 토스 나도컷 심사): 목록의 가격 꼬리표, 잠긴 화의 [포인트로 열기] 판, 가격·남은 포인트 확인 창 */
+.eplist .price{flex:none;font-size:12px;font-weight:800;color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.paywall{max-width:420px;margin:48px auto;padding:26px 20px;text-align:center;display:grid;justify-items:center;gap:10px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.paywall h2{margin:0;font-size:19px}.paywall p{margin:0;color:var(--sub);font-size:14px;line-height:1.6}
+.paywall .cost{font-size:26px;font-weight:900;color:var(--accent)}
+.paywall .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.ul-p{margin:0;padding:0 18px 12px;color:var(--sub);font-size:13.5px;line-height:1.6;white-space:pre-line;word-break:keep-all}
+.ul-rows[hidden],.ul-msg[hidden]{display:none}
+.paywall p{word-break:keep-all}
+.ul-rows{margin:0;padding:4px 18px 12px;display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:14.5px}
+.ul-rows dt{color:var(--sub)}.ul-rows dd{margin:0;text-align:right;font-weight:800}.ul-rows .short{color:#ff8a80}
+.ul-msg{margin:0;padding:0 18px 12px;font-weight:700;color:#ff8a80}
+#dlg-unlock .dlg-foot{justify-content:flex-end;gap:8px}
 .toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--tip-bg);color:var(--tip-fg);padding:8px 14px;border-radius:10px;font-size:13.5px;z-index:90;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
 /* 웹소설: 웹툰·웹소설 고르기, 글 읽기 화면 (종이 색·글자 크기·줄 간격·여백·글꼴은 이 기기에 기억) */
@@ -247,6 +260,14 @@ body.reading footer.biz-foot{display:none}
   <div class="set"><label for="x-rate"><span data-i18n="txt.rate"></span><small data-i18n="txt.rate.sub"></small></label><select id="x-rate" data-tip-key="tip.txt.rate"><option value="0.8" data-i18n="txt.slow"></option><option value="1" data-i18n="txt.normal"></option><option value="1.25" data-i18n="txt.fast"></option></select></div>
   <div class="dlg-foot"><button class="pill ghost" id="b-text-reset" data-tip-key="tip.txt.reset" data-i18n="txt.reset"></button><button class="pill ghost" id="b-text-close" data-tip-key="tip.close" data-i18n="btn.close"></button></div>
 </dialog>
+<!-- 유료 회차 열기 확인 (가격·남은 포인트 → 열기 / 모자라면 포인트 충전 / 로그인 안 했으면 로그인 안내). 오류도 이 가운데 창에 -->
+<dialog id="dlg-unlock" aria-labelledby="ul-h">
+  <h2 id="ul-h"></h2>
+  <p class="ul-p" id="ul-p"></p>
+  <dl class="ul-rows" id="ul-rows"><dt data-i18n="ul.price"></dt><dd id="ul-price"></dd><dt data-i18n="ul.bal"></dt><dd id="ul-bal"></dd><dt id="ul-after-t"></dt><dd id="ul-after"></dd></dl>
+  <p class="ul-msg" id="ul-msg" role="status" hidden></p>
+  <div class="dlg-foot"><button class="pill ghost" id="b-ul-cancel" data-i18n="btn.cancel" data-tip-key="tip.ul.cancel"></button><button class="pill" id="b-ul-go" data-i18n="btn.ul.open" data-tip-key="tip.ul.open"></button></div>
+</dialog>
 <dialog id="dlg-report" aria-labelledby="rep-h">
   <h2 id="rep-h" data-i18n="rep.title"></h2>
   <div id="rep-form">
@@ -272,6 +293,17 @@ const I18N = {
     'work.eps': '{n}화', 'work.first': '첫 화 보기', 'work.resume': '{n}화 이어 보기', 'work.by': '글·그림 {a}',
     'work.list': '회차 {n}개', 'work.sortNew': '최신 화부터', 'work.sortOld': '1화부터', 'work.notFound': '작품을 찾을 수 없어요.', 'gate19.h': '19세 작품이에요', 'gate19.p': '청소년은 볼 수 없어요. 성인관 첫 화면에서 로그인하고 나이 확인(한국은 휴대폰 본인 인증)을 하면 볼 수 있어요.', 'gate19.go': '성인 확인하기', 'tip.gate19': '성인 확인하기\n성인관 첫 화면으로 가서 로그인하고 나이를 확인해요(한국은 휴대폰 본인 인증, 1년마다).', 'card.r19': '19세 작품', 'law19': '19세 미만 구독 불가 · 청소년 이용불가', 'hall.app': '나도컷 성인관', 'hall.up': '성인관', 'hall.tip.up': '성인관 첫 화면\n성인관의 웹툰관·영상관 목록으로 가요.',
     'ep.label': '{n}화', 'ep.noImage': '그림 준비 중 · 장면', 'ep.end': '{n}화 끝', 'ep.endSub': '다음 화도 이어서 보세요.', 'ep.last': '마지막 화예요. 다음 화를 기다려 주세요.',
+    'ep.price': '{p}P', 'tip.price': '유료 회차 · {p}P\n포인트로 여는 화예요. 누르면 가격과 남은 포인트를 보여 주고, 확인하면 열려요.',
+    'pw.h': '유료 회차예요', 'pw.p': '이 화는 포인트로 열어요. 한 번 열면 이 계정에서 다시 볼 수 있어요.', 'pw.cost': '{p}P',
+    'btn.unlock': '포인트로 열기', 'tip.unlock': '포인트로 열기\n가격과 남은 포인트를 확인하는 창이 열려요. [열기]를 눌러야 포인트가 빠져요.',
+    'btn.charge': '포인트 충전', 'tip.charge': '포인트 충전\n나도컷 포인트 충전 화면으로 가요. 1P = 100원이에요.',
+    'ul.h': '{n}화를 열까요?', 'ul.p': '포인트로 이 화를 열어요. 연 화는 이 계정에서 다시 볼 수 있어요.', 'ul.price': '가격', 'ul.bal': '남은 포인트', 'ul.after': '열고 나면', 'ul.short': '모자라는 포인트', 'ul.pts': '{n}P',
+    'ul.hShort': '포인트가 모자라요', 'ul.pShort': '포인트를 충전한 뒤 다시 열어 주세요. 충전은 나도컷 포인트 충전 화면에서 해요.',
+    'ul.hLogin': '로그인해 주세요', 'ul.pLogin': '유료 회차는 나도컷 계정의 포인트로 열어요. 나도컷 첫 화면에서 구글로 로그인한 뒤 다시 와 주세요.',
+    'btn.ul.open': '열기', 'tip.ul.open': '열기\n가격만큼 포인트를 쓰고 이 화를 열어요.', 'tip.ul.charge': '포인트 충전\n나도컷 포인트 충전 화면으로 가요. 충전한 뒤 이 화로 돌아오면 돼요.',
+    'btn.ul.login': '로그인하러 가기', 'tip.ul.login': '로그인하러 가기\n나도컷 첫 화면으로 가요. 오른쪽 위 [로그인]으로 구글 계정에 들어가요.', 'tip.ul.cancel': '취소\n포인트를 쓰지 않고 창을 닫아요.',
+    'ul.net': '인터넷 연결을 확인하고 다시 눌러 주세요. 포인트는 빠지지 않았어요.', 'ul.off': '포인트로 열기를 지금 쓸 수 없어요. 잠시 뒤 다시 해 주세요. 포인트는 빠지지 않았어요.', 'ul.fail': '이 화를 열지 못했어요. 잠시 뒤 다시 해 주세요. 포인트는 빠지지 않았어요.', 'ul.adult': '19세 이용가 작품이에요. 성인 확인을 한 뒤에 열 수 있어요. 포인트는 빠지지 않았어요.', 'ul.noEligible': '가진 포인트 중 일부는 이 작품에 쓸 수 없어요(19세 작품엔 무상 포인트를 쓸 수 없어요). 위 남은 포인트는 이 작품에 쓸 수 있는 만큼이에요.',
+    'toast.unlocked': '{n}화를 열었어요. 남은 포인트 {b}P',
     'ep.loadFail': '이 화를 불러오지 못했어요.',
     'btn.back': '←', 'btn.prev': '이전 화', 'btn.next': '다음 화', 'btn.list': '목록', 'btn.close': '닫기', 'btn.top': '맨 위로',
     'set.title': '설정', 'set.lang': '언어', 'set.lang.sub': '화면 글자 언어 (작품 내용은 작가가 쓴 언어 그대로)',
@@ -280,7 +312,7 @@ const I18N = {
     'set.tips': '사용법 말풍선', 'set.tips.sub': '버튼에 마우스를 올리거나 길게 누르면 설명을 보여 줘요',
     'set.autoNext': '다음 화 자동으로 넘기기', 'set.autoNext.sub': '자동 스크롤로 화 끝까지 가면 바로 다음 화로 넘어가 계속 내려가요',
     'auto.next': '다음 화 자동', 'auto.pay': '유료 회차 포인트 결제',
-    'set.autoPay': '유료 회차는 포인트로 바로 보기', 'set.autoPay.sub': '켜면 유료 회차를 묻지 않고 포인트로 열어요. 끄면 열 때마다 물어봐요 (유료 회차는 준비 중)',
+    'set.autoPay': '유료 회차는 포인트로 바로 보기', 'set.autoPay.sub': '켜면 유료 회차를 묻지 않고 포인트로 열어요. 끄면 열 때마다 가격과 남은 포인트를 보여 주고 물어봐요',
     'toast.paidStop': '다음 화는 유료 회차라 멈췄어요. 포인트 자동 결제는 설정에서 켤 수 있어요',
     'tip.autoNext': '다음 화 자동으로 넘기기\n자동 스크롤로 끝까지 읽으면 다음 화로 넘어가 이어서 내려가요.',
     'tip.autoPay': '유료 회차 포인트로 바로 보기\n켜면 유료 회차를 묻지 않고 포인트로 열어요. 끄면 열 때마다 확인해요.',
@@ -347,6 +379,17 @@ const I18N = {
     'work.eps': '{n} ep.', 'work.first': 'Read Ep. 1', 'work.resume': 'Continue Ep. {n}', 'work.by': 'By {a}',
     'work.list': '{n} episodes', 'work.sortNew': 'Newest first', 'work.sortOld': 'From Ep. 1', 'work.notFound': 'Series not found.', 'gate19.h': 'This series is 19+', 'gate19.p': 'Minors cannot view it. Sign in on the Adult Hall front page and confirm your age (in Korea, mobile identity verification) to view it.', 'gate19.go': 'Confirm age', 'tip.gate19': 'Confirm age\nGo to the Adult Hall front page, sign in and confirm your age (in Korea, mobile identity verification, once a year).', 'card.r19': '19+ series', 'law19': 'Adults only · Not for minors', 'hall.app': 'NadoCut Adult Hall', 'hall.up': 'Adult Hall', 'hall.tip.up': 'Adult Hall front page\nGo to the Adult Hall webtoon and video lists.',
     'ep.label': 'Ep. {n}', 'ep.noImage': 'Art coming · Scene', 'ep.end': 'End of Ep. {n}', 'ep.endSub': 'Keep reading the next episode.', 'ep.last': 'This is the latest episode. Stay tuned.',
+    'ep.price': '{p}P', 'tip.price': 'Paid episode · {p}P\nThis episode is unlocked with points. Tap it to see the price and your points, then confirm to unlock.',
+    'pw.h': 'Paid episode', 'pw.p': 'This episode is unlocked with points. Once unlocked, you can read it again on this account.', 'pw.cost': '{p}P',
+    'btn.unlock': 'Unlock with points', 'tip.unlock': 'Unlock with points\nOpens a window showing the price and your points. Points are only used when you press [Unlock].',
+    'btn.charge': 'Charge points', 'tip.charge': 'Charge points\nGo to the NadoCut point charging page. 1P = KRW 100.',
+    'ul.h': 'Unlock episode {n}?', 'ul.p': 'This episode is unlocked with points. Unlocked episodes can be read again on this account.', 'ul.price': 'Price', 'ul.bal': 'Your points', 'ul.after': 'After unlocking', 'ul.short': 'Points needed', 'ul.pts': '{n}P',
+    'ul.hShort': 'Not enough points', 'ul.pShort': 'Charge points, then unlock again. Charging is on the NadoCut point charging page.',
+    'ul.hLogin': 'Please sign in', 'ul.pLogin': 'Paid episodes are unlocked with the points in your NadoCut account. Sign in with Google on the NadoCut home page, then come back.',
+    'btn.ul.open': 'Unlock', 'tip.ul.open': 'Unlock\nUses points equal to the price and unlocks this episode.', 'tip.ul.charge': 'Charge points\nGo to the NadoCut point charging page. Come back to this episode after charging.',
+    'btn.ul.login': 'Go sign in', 'tip.ul.login': 'Go sign in\nGo to the NadoCut home page and sign in with your Google account using [Sign in] at the top right.', 'tip.ul.cancel': 'Cancel\nClose without using points.',
+    'ul.net': 'Check your internet connection and try again. No points were used.', 'ul.off': 'Unlocking with points is not available right now. Please try again shortly. No points were used.', 'ul.fail': 'Could not unlock this episode. Please try again shortly. No points were used.', 'ul.adult': 'This work is rated 19+. You can unlock it after age verification. No points were used.', 'ul.noEligible': 'Some of your points cannot be used for this work (free points cannot be used for 19+ works). Your points above show only what can be used here.',
+    'toast.unlocked': 'Episode {n} unlocked. {b}P left',
     'ep.loadFail': 'Could not load this episode.',
     'btn.back': '←', 'btn.prev': 'Previous', 'btn.next': 'Next', 'btn.list': 'List', 'btn.close': 'Close', 'btn.top': 'Top',
     'set.title': 'Settings', 'set.lang': 'Language', 'set.lang.sub': 'Interface language (stories stay in the author\'s language)',
@@ -355,7 +398,7 @@ const I18N = {
     'set.tips': 'Help tooltips', 'set.tips.sub': 'Hover or long-press a button to see what it does',
     'set.autoNext': 'Go to next episode automatically', 'set.autoNext.sub': 'When auto-scroll reaches the end, go straight to the next episode and keep scrolling',
     'auto.next': 'Auto next episode', 'auto.pay': 'Pay paid episodes with points',
-    'set.autoPay': 'Unlock paid episodes with points', 'set.autoPay.sub': 'On: open paid episodes with points without asking. Off: ask every time (paid episodes coming soon)',
+    'set.autoPay': 'Unlock paid episodes with points', 'set.autoPay.sub': 'On: open paid episodes with points without asking. Off: show the price and your points and ask every time',
     'toast.paidStop': 'Stopped: the next episode is paid. You can turn on paying with points in Settings',
     'tip.autoNext': 'Go to next episode automatically\nAfter auto-scrolling to the end, open the next episode and keep scrolling.',
     'tip.autoPay': 'Unlock paid episodes with points\nOn: open paid episodes with points without asking. Off: confirm each time.',
@@ -529,7 +572,13 @@ async function getCatalog() {
 async function getEp(id, n) {
   if (apiIds.has(id)) {
     const k = id + '/' + n;
-    if (epCache[k] == null) { const r = await fetch(`${API}/v1/pub/works/${encodeURIComponent(id)}/${n}${HALLQ}`, { headers: authH() }); if (!r.ok) throw new Error(String(r.status)); epCache[k] = await r.text(); }
+    if (epCache[k] == null) {
+      const paid = !!findWork(id)?.episodes.find(e => e.n === n)?.paid;   // 유료 회차는 계정을 실어 받는다 (서버가 이 계정이 연 화인지 본다)
+      const r = await fetch(`${API}/v1/pub/works/${encodeURIComponent(id)}/${n}${HALLQ}`, { headers: paid && reader.token ? { authorization: 'Bearer ' + reader.token } : authH() });
+      if (r.status === 402) { const j = await r.json().catch(() => ({})); throw { paid: true, price: +(j.price || j.detail?.price || 0) }; }   // 잠긴 화
+      if (!r.ok) throw new Error(String(r.status));
+      epCache[k] = await r.text();
+    }
     return epCache[k];
   }
   return loadScript(`${BASE}${id}/${n}.js`, id + '/' + n, () => epCache[id + '/' + n] != null).then(() => epCache[id + '/' + n]);
@@ -741,7 +790,8 @@ function renderWork(id) {
       el('a', { href: H.ep(id, e.n), 'data-tip': t('tip.ep', { n: e.n, t: e.title }) },
         el('span', { class: 'thumb' }, e.thumb ? el('img', { src: assetUrl(id, e.thumb), alt: '', loading: 'lazy' }) : e.n),
         el('span', { class: 't' }, el('b', {}, e.title || t('ep.label', { n: e.n })), el('small', {}, t('ep.label', { n: e.n }) + (e.chars ? ' · ' + t('ep.chars', { n: e.chars.toLocaleString() }) : '') + (read.has(e.n) ? ' · ' + t('ep.read') : '')), e.first ? el('small', { class: 'first' }, e.first) : null),
-        last?.n === e.n ? el('span', { class: 'here' }, t('ep.here')) : null))));
+        last?.n === e.n ? el('span', { class: 'here' }, t('ep.here')) : null,
+        e.paid && e.price ? el('span', { class: 'price', 'data-tip': t('tip.price', { p: e.price }) }, t('ep.price', { p: e.price })) : null))));
   };
   const sortBtn = el('button', { class: 'ib', 'data-tip-key': 'tip.sort', onclick() { S.newestFirst = !S.newestFirst; save(); sortBtn.textContent = S.newestFirst ? t('work.sortNew') : t('work.sortOld'); fill(); } }, S.newestFirst ? t('work.sortNew') : t('work.sortOld'));
   fill();
@@ -815,7 +865,19 @@ async function renderReader(id, n) {
 
   let text;
   try { text = await getEp(id, n); }
-  catch { strip.append(el('div', { class: 'wrap empty' }, t('ep.loadFail'))); return; }
+  catch (e) {
+    if (location.hash !== H.ep(id, n)) return;
+    if (!e?.paid) { strip.append(el('div', { class: 'wrap empty' }, t('ep.loadFail'))); return; }
+    // 잠긴 유료 회차: 가격과 [포인트로 열기]·[포인트 충전] (자동 결제를 켰으면 포인트가 넉넉할 때 묻지 않고 연다)
+    const price = e.price || ep.price || 0;
+    const wall = el('div', { class: 'paywall' }, el('h2', {}, t('pw.h')), el('div', { class: 'cost' }, t('pw.cost', { p: price })), el('p', {}, t('pw.p')),
+      el('div', { class: 'acts' },
+        el('button', { class: 'pill', id: 'b-unlock', 'data-tip-key': 'tip.unlock', onclick: () => openUnlock(id, n, price) }, t('btn.unlock')),
+        el('a', { class: 'pill ghost', href: POINTS_URL, 'data-tip-key': 'tip.charge' }, t('btn.charge'))));
+    applyI18n(wall); strip.append(wall);
+    if (S.autoPay && reader.token) openUnlock(id, n, price, true);
+    return;
+  }
   if (location.hash !== H.ep(id, n)) return; // 그사이 다른 화로 갔으면 그만
 
   const isNovel = kindOf(w) === 'novel', isVideo = kindOf(w) === 'video';
@@ -1027,6 +1089,70 @@ $('#s-autonext').addEventListener('change', e => { S.autoNext = e.target.checked
 $('#s-autopay').addEventListener('change', e => { S.autoPay = e.target.checked; save(); const c = $('#c-autopay'); if (c) c.checked = S.autoPay; });
 $('#s-tips').addEventListener('change', e => { S.tips = e.target.checked; save(); hideTip(); toast(t(S.tips ? 'toast.tipsOn' : 'toast.tipsOff')); });
 window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
+
+// ── 유료 회차 포인트로 열기 (12-11 토스 나도컷 심사): 가격·남은 포인트 확인 → 열기. 모자라면 포인트 충전, 로그인 안 했으면 로그인 안내 ──
+// 남은 포인트는 GET /v1/points/status(balance.general). 열기는 POST /v1/pub/works/<id>/<n>/unlock (본문 없음, points 권한, 서버 f623dfd9):
+// 200 {ok, again, free, points, balance} · 402 no_points {price, eligible} · 401 로그인 · 403 adult_required / 권한 없는 기기(다시 로그인) · 404 없는 화
+const POINTS_URL = '../points.html', LOGIN_URL = '../';
+const UNLOCK_PATH = (id, n) => `/v1/pub/works/${encodeURIComponent(id)}/${n}/unlock`;
+const dlgUl = $('#dlg-unlock');
+let ulAt = null;
+const bearer = () => ({ 'content-type': 'application/json', authorization: 'Bearer ' + reader.token });
+async function pointsLeft() {
+  let r; try { r = await fetch(API + '/v1/points/status', { headers: bearer(), cache: 'no-store' }); } catch { return { err: 'net' }; }
+  if (r.status === 401) return { err: 'login' };
+  if (!r.ok) return { err: 'off' };
+  const j = await r.json().catch(() => ({}));
+  return { bal: Math.max(0, +(j.balance?.general || 0)) };
+}
+function ulShow(mode, { n, price, bal } = {}) {
+  const go = $('#b-ul-go'), rows = $('#ul-rows');
+  $('#ul-msg').hidden = true; go.disabled = false;
+  $('#ul-h').textContent = t(mode === 'login' ? 'ul.hLogin' : mode === 'short' ? 'ul.hShort' : 'ul.h', { n });
+  $('#ul-p').textContent = t(mode === 'login' ? 'ul.pLogin' : mode === 'short' ? 'ul.pShort' : 'ul.p');
+  rows.hidden = mode === 'login';
+  if (mode !== 'login') {
+    $('#ul-price').textContent = t('ul.pts', { n: price }); $('#ul-bal').textContent = t('ul.pts', { n: bal.toLocaleString() });
+    $('#ul-after-t').textContent = t(mode === 'short' ? 'ul.short' : 'ul.after');
+    $('#ul-after').textContent = t('ul.pts', { n: Math.abs(bal - price).toLocaleString() }); $('#ul-after').classList.toggle('short', mode === 'short');
+  }
+  const [label, tip] = mode === 'login' ? ['btn.ul.login', 'tip.ul.login'] : mode === 'short' ? ['btn.charge', 'tip.ul.charge'] : ['btn.ul.open', 'tip.ul.open'];
+  go.dataset.i18n = label; go.dataset.tipKey = tip; go.dataset.mode = mode;
+  applyI18n(dlgUl);
+  if (!dlgUl.open) { dlgUl.showModal(); hideTip(); }   // 창이 열리며 저절로 잡힌 포커스에 말풍선이 덮이지 않게
+}
+const ulErr = k => { const m = $('#ul-msg'); m.textContent = t(k); m.hidden = false; $('#b-ul-go').disabled = false; if (!dlgUl.open) dlgUl.showModal(); };
+async function openUnlock(id, n, price, auto) {
+  ulAt = { id, n, price };
+  if (!reader.token) return ulShow('login', { n });
+  const p = await pointsLeft();
+  if (p.err === 'login') return ulShow('login', { n });
+  if (p.err) { ulShow('open', { n, price, bal: 0 }); $('#ul-rows').hidden = true; ulErr(p.err === 'net' ? 'ul.net' : 'ul.off'); $('#b-ul-go').disabled = true; return; }
+  if (p.bal < price) return ulShow('short', { n, price, bal: p.bal });
+  if (auto) return doUnlock();   // 설정의 '유료 회차는 포인트로 바로 보기'를 켰고 포인트가 넉넉하면 묻지 않는다
+  ulShow('open', { n, price, bal: p.bal });
+}
+async function doUnlock() {
+  const { id, n, price } = ulAt, go = $('#b-ul-go'); go.disabled = true;
+  let r; try { r = await fetch(API + UNLOCK_PATH(id, n) + HALLQ, { method: 'POST', headers: bearer() }); } catch { return ulErr('ul.net'); }
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) return ulShow('login', { n });
+  if (r.status === 402 || j.error === 'no_points') {   // eligible = 이 작품에 쓸 수 있는 포인트(19세 작품엔 못 쓰는 무상 포인트 등은 빠짐)
+    const pr = +j.price || price, el = Number.isFinite(+j.eligible) && j.eligible !== null ? +j.eligible : (await pointsLeft()).bal || 0;
+    ulAt.price = pr; ulShow('short', { n, price: pr, bal: el });
+    if (j.error === 'insufficient_eligible_points' || (+j.other > 0)) ulErr('ul.noEligible');
+    return;
+  }
+  if (r.status === 403) return j.error === 'adult_required' ? ulErr('ul.adult') : ulShow('login', { n });   // 권한 없는 예전 로그인 → 다시 로그인
+  if (!r.ok) return ulErr([404, 405, 501, 503].includes(r.status) ? 'ul.off' : 'ul.fail');
+  if (dlgUl.open) dlgUl.close();
+  delete epCache[id + '/' + n];
+  const left = j.balance?.general ?? j.balance;
+  toast(t('toast.unlocked', { n, b: Number.isFinite(+left) && left !== null ? (+left).toLocaleString() : '-' }));
+  route();
+}
+$('#b-ul-cancel').addEventListener('click', () => dlgUl.close());
+$('#b-ul-go').addEventListener('click', () => { const m = $('#b-ul-go').dataset.mode; if (m === 'login') location.href = LOGIN_URL; else if (m === 'short') location.href = POINTS_URL; else doUnlock(); });
 
 // ── 회차 신고 (2026-12-07): 사유를 골라 나도컷 서버로. 미성년·실존 인물은 서버가 바로 비공개로 돌리고 운영자가 확인. 결과·오류는 창 안 가운데에 ──
 const dlgRep = $('#dlg-report');
