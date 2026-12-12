@@ -35,10 +35,14 @@ h2{font-size:17px;margin:22px 0 8px}
 .btn{background:#22362c;color:var(--ink);border:1px solid #496353;border-radius:6px;padding:7px 12px;white-space:nowrap}
 .btn.primary{background:var(--mint);color:var(--mint-ink);border-color:var(--mint);font-weight:800}
 .btn:disabled{opacity:.45;cursor:not-allowed}
-input[type=email],input[type=text]{background:var(--bg);color:inherit;border:1px solid var(--line);border-radius:6px;padding:7px 9px;min-width:0;flex:1}
+input[type=email],input[type=text],input[type=password]{background:var(--bg);color:inherit;border:1px solid var(--line);border-radius:6px;padding:7px 9px;min-width:0;flex:1}
 select{color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
 footer{margin-top:28px;border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px;font-size:13px;color:var(--muted)}
 .set{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+/* 결제 심사용 로그인 펼침 링크: 작게, 눈에 덜 띄게 (나도툴 pay.html과 같은 방식, 12-11 토스 나도컷 심사) */
+.rv-open{background:none;border:0;padding:6px 0;margin-top:6px;color:var(--muted);font:inherit;font-size:12.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:32px}
+.rv-open:hover{color:var(--ink)}
+#review-login .row input{flex:1 1 100%}   /* 휴대폰 폭: 이메일·비밀번호 칸을 한 줄씩 넓게 */
 dialog{background:var(--card);color:var(--ink);border:1px solid #496353;border-radius:10px;padding:20px;width:min(440px,calc(100% - 32px))}
 dialog::backdrop{background:#020704d9}
 dialog h2{margin:0 0 8px}
@@ -70,6 +74,12 @@ dialog p{white-space:pre-line;color:var(--muted)}
     <div id="dev-login" hidden>
       <div class="row"><input type="email" id="dev-email" data-i18n-ph="ph.email" autocomplete="email"><button class="btn" id="b-code" type="button" data-i18n="btn.code" data-tip-key="tip.code"></button></div>
       <div class="row"><input type="text" id="dev-code" inputmode="numeric" data-i18n-ph="ph.code"><button class="btn" id="b-verify" type="button" data-i18n="btn.verify" data-tip-key="tip.verify"></button></div>
+    </div>
+    <button type="button" class="rv-open" id="b-review-open" aria-controls="review-login" aria-expanded="false" data-i18n="btn.reviewOpen" data-tip-key="tip.reviewOpen"></button>
+    <!-- 결제 대행사·카드사 심사용: [결제 심사용 계정으로 로그인] 링크로 펼침(주소에 ?review=1 이면 처음부터 펼침), 이메일+비밀번호, 서버 /v1/auth/review. 일반 이메일 가입은 없다 -->
+    <div id="review-login" hidden>
+      <p class="muted" data-i18n="review.note"></p>
+      <div class="row"><input type="email" id="rv-email" data-i18n-ph="ph.rvEmail" autocomplete="username"><input type="password" id="rv-pw" data-i18n-ph="ph.rvPw" autocomplete="current-password"><button class="btn" id="b-review" type="button" data-i18n="btn.review" data-tip-key="tip.review"></button></div>
     </div>
     <div class="row" id="out-row" hidden><span></span><button class="btn" id="b-logout" type="button" data-i18n="btn.logout" data-tip-key="tip.logout"></button></div>
   </div>
@@ -117,6 +127,10 @@ const I18N = {
     'btn.google': '구글로 로그인', 'tip.google': '구글로 로그인\n나도컷 계정은 구글 계정으로 만들어요. 포인트는 이 계정에 쌓여요.',
     'ph.email': '이메일 (개발 서버 시험용)', 'ph.code': '확인 코드 6자리', 'btn.code': '코드 받기', 'tip.code': '코드 받기 (개발 서버 전용)\n시험용 이메일 로그인이에요. 실제 서버는 구글 로그인만 돼요.',
     'btn.verify': '확인', 'tip.verify': '확인\n받은 6자리 코드로 로그인해요.', 'btn.logout': '로그아웃', 'tip.logout': '로그아웃\n이 기기에서 나도컷 계정 연결을 끊어요. 포인트는 계정에 그대로 있어요.',
+    'review.note': '결제 대행사·카드사 심사용 로그인이에요. 받은 심사용 계정의 이메일과 비밀번호를 넣어 주세요.', 'ph.rvEmail': '심사용 계정 이메일', 'ph.rvPw': '비밀번호',
+    'btn.reviewOpen': '결제 심사용 계정으로 로그인', 'tip.reviewOpen': '결제 심사용 계정으로 로그인\n결제 대행사·카드사 심사를 위한 로그인 칸을 펼치거나 접어요. 심사용으로 받은 이메일과 비밀번호가 있을 때만 써요.',
+    'btn.review': '심사용 계정으로 로그인', 'tip.review': '심사용 계정으로 로그인\n결제 심사를 위해 받은 이메일과 비밀번호로 로그인해요. 이 페이지는 포인트 충전만 할 수 있는 권한을 받아요.',
+    'err.review_bad': '이메일이나 비밀번호가 맞지 않아요. 다시 확인해 주세요.', 'err.review_wait': '여러 번 틀려서 잠시 막혔어요. 한 시간 뒤에 다시 해 주세요.', 'err.review_off': '심사용 계정이 아직 준비되지 않았어요. 나도 고객센터로 알려 주세요.',
     'bal.h': '내 포인트', bal: '{n}P', balAdult: '성인 전용 포인트 {n}P (19세 작품에만)',
     'buy.h': '충전하기', pack: '{p}P · {won}', 'btn.buy': '충전하기', 'tip.buy': '충전하기\n결제 대행사(포트원) 창이 열려요. 카드 번호는 그 창에만 넣고, 금액은 나도 서버가 정한 값이에요.',
     'tip.buyApp': '앱에서는 충전 안 함\n나도컷 웹(nadocut.com)에서 충전해 주세요.',
@@ -151,6 +165,10 @@ const I18N = {
     'btn.google': 'Sign in with Google', 'tip.google': 'Sign in with Google\nYour NadoCut account uses your Google account. Points are kept in this account.',
     'ph.email': 'Email (dev server test)', 'ph.code': '6-digit code', 'btn.code': 'Get code', 'tip.code': 'Get code (dev server only)\nTest email sign-in. The real server only accepts Google sign-in.',
     'btn.verify': 'Verify', 'tip.verify': 'Verify\nSign in with the 6-digit code you received.', 'btn.logout': 'Sign out', 'tip.logout': 'Sign out\nDisconnects your NadoCut account on this device. Your points stay in the account.',
+    'review.note': 'Sign-in for payment company and card company review. Enter the email and password of the review account you received.', 'ph.rvEmail': 'Review account email', 'ph.rvPw': 'Password',
+    'btn.reviewOpen': 'Sign in with a payment review account', 'tip.reviewOpen': 'Sign in with a payment review account\nOpens or closes the sign-in fields for payment company and card company review. Use it only if you received a review email and password.',
+    'btn.review': 'Sign in with review account', 'tip.review': 'Sign in with review account\nSign in with the email and password you received for payment review. This page only gets permission to charge points.',
+    'err.review_bad': 'The email or password is not correct. Please check and try again.', 'err.review_wait': 'Too many wrong tries, so sign-in is paused. Please try again in an hour.', 'err.review_off': 'The review account is not ready yet. Please tell Nado customer support.',
     'bal.h': 'My points', bal: '{n}P', balAdult: 'Adult-only points {n}P (19+ works only)',
     'buy.h': 'Charge', pack: '{p}P · {won}', 'btn.buy': 'Charge', 'tip.buy': 'Charge\nOpens the payment provider (PortOne) window. Card numbers go only into that window, and the amount is set by the Nado server.',
     'tip.buyApp': 'No charging in the app\nPlease charge on the NadoCut website (nadocut.com).',
@@ -251,6 +269,14 @@ async function google() {
 }
 async function devCode() { try { const r = await call('/v1/auth/start', { method: 'POST', body: { email: $('#dev-email').value.trim() } }); if (r.devCode) $('#dev-code').value = r.devCode; } catch (e) { problem(t('prob.login'), e); } }
 async function devVerify() { try { await signed(await call('/v1/auth/verify', { method: 'POST', body: { email: $('#dev-email').value.trim(), code: $('#dev-code').value.trim(), device: '나도컷 웹', scopes: ['points'] } })); } catch (e) { problem(t('prob.login'), e); } }
+const REVIEW = new URLSearchParams(location.search).get('review') === '1';
+let reviewOpen = REVIEW; // 심사용 로그인 칸을 펼쳤나 (review=1 이면 처음부터 펼침). 비밀번호는 코드에 없다 — 서버 비밀값과만 견준다
+async function reviewLogin() {
+  const email = $('#rv-email').value.trim(), password = $('#rv-pw').value;
+  if (!email || !password) return;
+  try { await signed(await call('/v1/auth/review', { method: 'POST', body: { email, password, device: '토스 심사 (나도컷)', scopes: ['points'] } })); $('#rv-pw').value = ''; }
+  catch (e) { const c = { bad_code: 'review_bad', wait: 'review_wait', not_found: 'review_off' }[e?.code]; problem(t('prob.login'), c ? { code: c } : e); }
+}
 async function signed(r) { me.token = String(r.token || ''); me.email = r.user?.email || ''; saveMe(); await load(); await payBack(); }
 async function logout() { try { await call('/v1/auth/logout', { method: 'POST', body: {} }); } catch { } me.token = ''; me.email = ''; saveMe(); st = null; render(); }
 
@@ -338,7 +364,7 @@ function render() {
   $('#app-note').hidden = !inApp();
   const on = !!me.token;
   $('#who').textContent = on ? t('who', { email: me.email || '-' }) : t('whoNone');
-  $('#login-btns').hidden = on; $('#dev-login').hidden = on || !isDev(); $('#out-row').hidden = !on; $('#signed').hidden = !on || !st;
+  $('#login-btns').hidden = on; $('#dev-login').hidden = on || !isDev(); $('#review-login').hidden = on || !reviewOpen; $('#b-review-open').hidden = on; $('#b-review-open').setAttribute('aria-expanded', String(reviewOpen)); $('#out-row').hidden = !on; $('#signed').hidden = !on || !st;
   if (!on || !st) { $('#closed-note').hidden = $('#test-note').hidden = true; return; }   // 로그아웃하면 앞 계정의 안내 글도 치운다
   // 실결제 심사 전: 관리자 말고는 충전을 닫는다 (서버도 막음, pay_closed)
   const closed = !!st.closed;
@@ -364,6 +390,7 @@ async function load() {
   render();
 }
 $('#b-google').onclick = google; $('#b-code').onclick = devCode; $('#b-verify').onclick = devVerify; $('#b-logout').onclick = logout;
+$('#b-review').onclick = reviewLogin; $('#b-review-open').onclick = () => { reviewOpen = !reviewOpen; render(); if (reviewOpen) $('#rv-email').focus(); }; $('#rv-pw').onkeydown = e => { if (e.key === 'Enter') reviewLogin(); };
 $('#s-lang').onchange = e => { S.lang = e.target.value; saveSet(); render(); };
 $('#s-tips').onchange = e => { S.tips = e.target.checked; saveSet(); hideTip(); };
 
